@@ -353,7 +353,7 @@ body.navila #vila{display:block}body.navila #menu{display:none}
 <div id="abre" role="dialog" aria-label="Abrindo pacotinho"></div>
 <dialog id="dlg"></dialog>
 <div id="nova" role="status" hidden><span id="novaT"></span><button class="btn" id="novaB">Atualizar agora</button></div>
-<script>{const VERSAO='20261225192109';
+<script>{const VERSAO='20261225193909';
 /* Regras da luta. Sem tela: serve pro jogo e pra simulacao. */
 let W=16,H=16;const dim=n=>{W=H=n};
 const HAND_MAX=8,MANA_MAX=8,BASE_STEPS=3,FALL=12,DECK_SIZE=30;
@@ -431,23 +431,23 @@ const CARDS={
 const maxCopies=id=>CARDS[id].leg?1:2, allowed=(id,cl)=>!CARDS[id].tok&&(CARDS[id].cl==='n'||CARDS[id].cl===cl);
 const D=(two,one)=>{const o={};two.split(' ').forEach(c=>o[c]=2);one&&one.split(' ').forEach(c=>o[c]=1);return o};
 const CLASSES={
- g:{n:'Guerreiro',hp:106,st:3,ab:{n:'Golpe de Espada',v:7,r:1,d:'7 de dano em quem está do lado'},d:'Bate de perto, empurra e aguenta pancada.',
+ g:{n:'Guerreiro',hp:132,st:3,ab:{n:'Golpe de Espada',v:7,r:1,d:'7 de dano em quem está do lado'},d:'Bate de perto, empurra e aguenta pancada.',
   tree:{2:['mao','couraca'],3:['sede','firme'],4:['berserker','fortaleza']},
   jeito:{n:'Embalo',i:'esporas',d:'Acertou o ataque básico, ganha 2 passos.'},
   decks:{'Fúria':D('corte pedrada quebra extra investida gancho afiar espadada giro redemoinho salto grito','juntar provocar execucao martelada terremoto giganta'),
    'Muralha':D('corte pedrada quebra lanca investida gancho escudo contra espadada martelada juntar redemoinho','pe afiar treino empurrao terremoto giganta')}},
- m:{n:'Mago',hp:81,st:3,ab:{n:'Faísca',v:3,r:6,d:'3 de dano a até 6 casas'},d:'Acerta de longe, queima o chão e some.',
+ m:{n:'Mago',hp:101,st:3,ab:{n:'Faísca',v:3,r:6,d:'3 de dano a até 6 casas'},d:'Acerta de longe, queima o chão e some.',
   tree:{2:['brasa','fria'],3:['inferno','fluxo'],4:['incendiario','maestria']},
   jeito:{n:'Mistura',i:'prisma',d:'Acertar dois elementos diferentes no mesmo alvo solta um efeito extra.'},
   decks:{'Piromante':D('labareda raio flecha estaca chamas gelo bola parede relampago barreira volta extra','runa meditar vendaval teleporte meteoro chama'),
    'Arcano':D('raio estaca eco flecha coice gelo relampago drenar corrente barreira volta extra','gelado treino vendaval teleporte ilusao meteoro')}},
 };
-CLASSES.a={n:'Arqueiro',hp:94,st:3,ab:{n:'Flechada',v:4,r:5,d:'4 de dano a até 5 casas'},d:'Marca o alvo, arma o chão e nunca deixa chegar perto.',
+CLASSES.a={n:'Arqueiro',hp:118,st:3,ab:{n:'Flechada',v:3,r:5,d:'3 de dano a até 5 casas'},d:'Marca o alvo, arma o chão e nunca deixa chegar perto.',
   tree:{2:['olho','leve'],3:['alvo','armeiro'],4:['falcoeiro','toxico']},
  jeito:{n:'Pé Firme',i:'p_alvo',d:'Se você não andou no turno, o ataque básico dá +2 e alcança 1 casa a mais.'},
  decks:{'Caçador':D('mirar certeira tiroduplo presa sinal cabeca recuado longo correr falcao aljava tirofinal','rolar assobio mestrearq chuva alta concentrar'),
   'Armadilheiro':D('urso estrepes gas flechaven recuado isca certeira flechavento toxina nuvem mina correr','detonar campo oficina cobra catalisador rolar')}};
-CLASSES.c={n:'Clérigo',hp:122,st:3,ab:{n:'Golpe de Martelo',v:6,r:1,d:'6 de dano em quem está do lado'},d:'Chega perto, desce o martelo, solta magia de luz e se cura.',
+CLASSES.c={n:'Clérigo',hp:152,st:3,ab:{n:'Golpe de Martelo',v:6,r:1,d:'6 de dano em quem está do lado'},d:'Chega perto, desce o martelo, solta magia de luz e se cura.',
   tree:{2:['bencao','vigor'],3:['luzard','punho'],4:['devoto','cruzado']},
  jeito:{n:'Golpe de Fé',i:'u_fe',d:'Acertou o ataque básico, ganha 1 de Fé e cura 2. Carta de cura também dá 1 de Fé.'},
  decks:{'Luz':D('curar luzsagrada castigo julgamento toque oracao palavra egide nova asas aguabenta carga','fonte relicario anjo milagre iradivina curamaior'),
@@ -934,7 +934,7 @@ P('certeira','Flecha Certeira','a',1,'tiro','foe',7,'c','Mira',[['hit',5]]);
 P('tiroduplo','Tiro Duplo','a',2,'tiro','foe',6,'c','Mira',[['multi',4,2]]);
 P('presa','Marcar Presa','a',1,'truque','foe',8,'c','Mira',[['mira',2],['slow',1]]);
 P('cabeca','Tiro na Cabeça','a',3,'tiro','foe',7,'r','Mira',[['if','namira',[['hit',17,{furo:1}]],[['hit',11,{furo:1}]]],['ferida']]);
-P('rajada','Rajada de Flechas','a',3,'tiro','foe',6,'c','Mira',[['multi',4,4,{furo:1}]]);
+P('rajada','Rajada de Flechas','a',3,'tiro','foe',6,'c','Mira',[['multi',3,4,{furo:1}]]);
 P('concentrar','Concentração','a',1,'truque','self',0,'c','Mira',[['ready',8],['selfroot']]);
 P('tirofinal','Tiro Final','a',3,'tiro','foe',6,'c','Mira',[['if','fraco',[['hit',15]],[['hit',9]]]]);
 P('perfurante','Flecha Perfurante','a',2,'tiro','beam',7,'c','Mira',[['hit',8,{furo:1}]],{a:'linha'});
