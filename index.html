@@ -353,7 +353,7 @@ body.navila #vila{display:block}body.navila #menu{display:none}
 <div id="abre" role="dialog" aria-label="Abrindo pacotinho"></div>
 <dialog id="dlg"></dialog>
 <div id="nova" role="status" hidden><span id="novaT"></span><button class="btn" id="novaB">Atualizar agora</button></div>
-<script>{const VERSAO='20261225190013';
+<script>{const VERSAO='20261225192109';
 /* Regras da luta. Sem tela: serve pro jogo e pra simulacao. */
 let W=16,H=16;const dim=n=>{W=H=n};
 const HAND_MAX=8,MANA_MAX=8,BASE_STEPS=3,FALL=12,DECK_SIZE=30;
@@ -402,22 +402,22 @@ const CARDS={
  terremoto:{n:'Terremoto',cl:'g',c:5,k:'golpe',tg:'self',v:10,leg:1,d:'10 de dano em quem estiver a até 3 casas, empurra 2 e prende.'},
  giganta:{n:'Arremesso Colossal',cl:'g',c:4,k:'golpe',tg:'adj',v:10,leg:1,d:'10 de dano e o alvo voa 7 casas. Se cair da ilha, perde mais 12.'},
 
- raio:{n:'Raio',cl:'m',c:1,k:'magia',el:'raio',tg:'beam',r:6,v:5,d:'5 de dano em todos na linha reta.'},
- labareda:{n:'Labareda',cl:'m',c:1,k:'magia',el:'fogo',tg:'foe',r:4,v:5,d:'5 de dano e deixa fogo na casa do alvo.'},
- estaca:{n:'Estaca de Gelo',cl:'m',c:1,k:'magia',el:'gelo',tg:'foe',r:5,v:4,d:'4 de dano. O alvo anda 2 casas a menos no próximo turno.'},
+ raio:{n:'Raio',cl:'m',c:1,k:'magia',el:'raio',tg:'beam',r:7,v:5,d:'5 de dano em todos na linha reta.'},
+ labareda:{n:'Labareda',cl:'m',c:1,k:'magia',el:'fogo',tg:'foe',r:6,v:5,d:'5 de dano e deixa fogo na casa do alvo.'},
+ estaca:{n:'Estaca de Gelo',cl:'m',c:1,k:'magia',el:'gelo',tg:'foe',r:7,v:4,d:'4 de dano. O alvo anda 2 casas a menos no próximo turno.'},
  coice:{n:'Coice Arcano',cl:'m',c:1,k:'magia',tg:'gust',r:4,v:4,d:'4 de dano em linha reta e você recua 2 casas.'},
- eco:{n:'Eco Arcano',cl:'m',c:1,k:'magia',tg:'foe',r:5,v:4,d:'4 de dano, +2 pra cada carta que você já usou neste turno.'},
+ eco:{n:'Eco Arcano',cl:'m',c:1,k:'magia',tg:'foe',r:7,v:4,d:'4 de dano, +2 pra cada carta que você já usou neste turno.'},
  volta:{n:'Volta no Tempo',cl:'m',c:0,k:'andar',tg:'self',d:'Volta pra casa onde você começou o turno.'},
- runa:{n:'Runa de Fogo',cl:'m',c:2,k:'magia',el:'fogo',tg:'spot',r:5,v:10,d:'Marca 9 casas. No começo do seu próximo turno explode: 10 de dano.'},
- flecha:{n:'Flecha Mágica',cl:'m',c:1,k:'magia',tg:'foe',r:6,v:5,d:'5 de dano a até 6 casas.'},
- gelo:{n:'Seta de Gelo',cl:'m',c:2,k:'magia',el:'gelo',tg:'foe',r:5,v:6,d:'6 de dano e o alvo não anda no próximo turno.'},
- relampago:{n:'Relâmpago',cl:'m',c:2,k:'magia',el:'raio',tg:'beam',r:7,v:9,d:'9 de dano em todos na linha reta.'},
- bola:{n:'Bola de Fogo',cl:'m',c:4,k:'magia',el:'fogo',tg:'spot',r:6,v:17,d:'17 de dano no alvo, 7 nas 4 casas do lado. Ignora escudo. Deixa o chão pegando fogo.'},
- corrente:{n:'Raio em Cadeia',cl:'m',c:3,k:'magia',el:'raio',tg:'foe',r:5,v:10,d:'10 de dano e pula pra até 2 inimigos perto, 6 em cada. Se o alvo estiver sozinho, leva mais 4.'},
+ runa:{n:'Runa de Fogo',cl:'m',c:2,k:'magia',el:'fogo',tg:'spot',r:6,v:10,d:'Marca 9 casas. No começo do seu próximo turno explode: 10 de dano.'},
+ flecha:{n:'Flecha Mágica',cl:'m',c:1,k:'magia',tg:'foe',r:8,v:5,d:'5 de dano a até 8 casas.'},
+ gelo:{n:'Seta de Gelo',cl:'m',c:2,k:'magia',el:'gelo',tg:'foe',r:6,v:6,d:'6 de dano e o alvo não anda no próximo turno.'},
+ relampago:{n:'Relâmpago',cl:'m',c:2,k:'magia',el:'raio',tg:'beam',r:8,v:9,d:'9 de dano em todos na linha reta.'},
+ bola:{n:'Bola de Fogo',cl:'m',c:4,k:'magia',el:'fogo',tg:'spot',r:7,v:17,d:'17 de dano no alvo, 7 nas 4 casas do lado. Ignora escudo. Deixa o chão pegando fogo.'},
+ corrente:{n:'Raio em Cadeia',cl:'m',c:3,k:'magia',el:'raio',tg:'foe',r:7,v:10,d:'10 de dano e pula pra até 2 inimigos perto, 6 em cada. Se o alvo estiver sozinho, leva mais 4.'},
  drenar:{n:'Drenar Vida',cl:'m',c:2,k:'magia',tg:'foe',r:5,v:7,d:'7 de dano a até 5 casas e cura 7 em você.'},
- vento:{n:'Rajada de Vento',cl:'m',c:1,k:'magia',tg:'gust',r:5,v:2,d:'Empurra 4 casas quem estiver em linha reta. 2 de dano.'},
+ vento:{n:'Rajada de Vento',cl:'m',c:1,k:'magia',tg:'gust',r:6,v:2,d:'Empurra 4 casas quem estiver em linha reta. 2 de dano.'},
  vendaval:{n:'Vendaval',cl:'m',c:3,k:'magia',tg:'gust',r:5,v:5,d:'5 de dano e empurra 5 casas em linha reta. Se cair da ilha, perde mais 12.'},
- parede:{n:'Barreira de Fogo',cl:'m',c:2,k:'magia',el:'fogo',tg:'wall',r:5,v:4,d:'Levanta fogo alto em 5 casas lado a lado, por 3 turnos. 4 de dano em quem estiver nelas. Quem atravessar ou ficar no fogo perde 7.'},
+ parede:{n:'Barreira de Fogo',cl:'m',c:2,k:'magia',el:'fogo',tg:'wall',r:6,v:4,d:'Levanta fogo alto em 5 casas lado a lado, por 3 turnos. 4 de dano em quem estiver nelas. Quem atravessar ou ficar no fogo perde 7.'},
  teleporte:{n:'Teleporte',cl:'m',c:1,k:'andar',tg:'tile',r:6,d:'Aparece em qualquer casa livre a até 6.'},
  rastro:{n:'Rastro de Fogo',cl:'m',c:1,k:'andar',el:'fogo',tg:'self',d:'Ganha 3 passos, não se queima e deixa fogo por onde passar.'},
  barreira:{n:'Barreira de Gelo',cl:'m',c:1,k:'truque',tg:'self',v:8,d:'Segura 8 de dano até o próximo turno.'},
@@ -425,8 +425,8 @@ const CARDS={
  chamas:{n:'Cajado em Chamas',cl:'m',c:2,k:'truque',el:'fogo',tg:'self',d:'Até o fim da luta seu ataque básico é de fogo e dá +2 de dano.'},
  gelado:{n:'Cajado Gelado',cl:'m',c:2,k:'truque',el:'gelo',tg:'self',d:'Até o fim da luta seu ataque básico é de gelo, dá +1 e tira 1 passo do alvo.'},
  meditar:{n:'Meditar',cl:'m',c:1,k:'truque',tg:'self',v:3,d:'Ganha 3 de XP, mas não anda no próximo turno.'},
- chama:{n:'Última Chama',cl:'m',c:5,k:'magia',el:'fogo',tg:'foe',r:5,v:2,leg:1,d:'2 de dano pra cada carta no seu cemitério, até 30.'},
- meteoro:{n:'Meteoro',cl:'m',c:6,k:'magia',el:'fogo',tg:'sky',r:6,v:18,leg:1,d:'Cai em qualquer casa a até 6: 18 no centro, 10 em volta.'},
+ chama:{n:'Última Chama',cl:'m',c:5,k:'magia',el:'fogo',tg:'foe',r:7,v:2,leg:1,d:'2 de dano pra cada carta no seu cemitério, até 30.'},
+ meteoro:{n:'Meteoro',cl:'m',c:6,k:'magia',el:'fogo',tg:'sky',r:7,v:18,leg:1,d:'Cai em qualquer casa a até 7: 18 no centro, 10 em volta.'},
 };
 const maxCopies=id=>CARDS[id].leg?1:2, allowed=(id,cl)=>!CARDS[id].tok&&(CARDS[id].cl==='n'||CARDS[id].cl===cl);
 const D=(two,one)=>{const o={};two.split(' ').forEach(c=>o[c]=2);one&&one.split(' ').forEach(c=>o[c]=1);return o};
@@ -436,7 +436,7 @@ const CLASSES={
   jeito:{n:'Embalo',i:'esporas',d:'Acertou o ataque básico, ganha 2 passos.'},
   decks:{'Fúria':D('corte pedrada quebra extra investida gancho afiar espadada giro redemoinho salto grito','juntar provocar execucao martelada terremoto giganta'),
    'Muralha':D('corte pedrada quebra lanca investida gancho escudo contra espadada martelada juntar redemoinho','pe afiar treino empurrao terremoto giganta')}},
- m:{n:'Mago',hp:91,st:3,ab:{n:'Faísca',v:3,r:5,d:'3 de dano a até 5 casas'},d:'Acerta de longe, queima o chão e some.',
+ m:{n:'Mago',hp:81,st:3,ab:{n:'Faísca',v:3,r:6,d:'3 de dano a até 6 casas'},d:'Acerta de longe, queima o chão e some.',
   tree:{2:['brasa','fria'],3:['inferno','fluxo'],4:['incendiario','maestria']},
   jeito:{n:'Mistura',i:'prisma',d:'Acertar dois elementos diferentes no mesmo alvo solta um efeito extra.'},
   decks:{'Piromante':D('labareda raio flecha estaca chamas gelo bola parede relampago barreira volta extra','runa meditar vendaval teleporte meteoro chama'),
@@ -902,30 +902,30 @@ P('encurralar','Encurralar','g',2,'golpe','adj',0,'r','Empurrar',[['if','parede'
 
 /* ================= MAGO ================= */
 P('fagulha','Fagulha','m',0,'magia','foe',4,'c','Fogo',[['hit',3]],{el:'fogo'});
-P('combustao','Combustão','m',2,'magia','foe',5,'r','Fogo',[['if','emfogo',[['hit',17,{furo:1}]],[['hit',10,{furo:1}]]],['ferida']],{el:'fogo'});
+P('combustao','Combustão','m',2,'magia','foe',6,'r','Fogo',[['if','emfogo',[['hit',17,{furo:1}]],[['hit',10,{furo:1}]]],['ferida']],{el:'fogo'});
 P('pena','Pena de Fênix','m',2,'truque','self',0,'r','Fogo',[['heal',5],['regen',2]],{el:'fogo'});
 P('calor','Onda de Calor','m',3,'magia','self',0,'c','Fogo',[['self',3],['hit',15,{furo:1}],['push',2]],{el:'fogo',a:'perto'});
-P('brasas','Chão em Brasa','m',2,'magia','spot',4,'c','Fogo',[['hit',6],['fire']],{el:'fogo',a:'cruz'});
+P('brasas','Chão em Brasa','m',2,'magia','spot',6,'c','Fogo',[['hit',6],['fire']],{el:'fogo',a:'cruz'});
 P('piromania','Piromania','m',1,'poder','self',0,'e','Fogo',[['pw','fogo',2]],{el:'fogo'});
 P('geada','Geada','m',1,'magia','self',0,'c','Gelo',[['hit',3],['slow',1]],{el:'gelo',a:'perto'});
-P('nevasca','Nevasca','m',4,'magia','spot',5,'c','Gelo',[['hit',8],['root']],{el:'gelo',a:'quad'});
-P('lancagelo','Lança de Gelo','m',2,'magia','foe',6,'c','Gelo',[['if','preso',[['hit',10]],[['hit',5]]]],{el:'gelo'});
+P('nevasca','Nevasca','m',4,'magia','spot',7,'c','Gelo',[['hit',8],['root']],{el:'gelo',a:'quad'});
+P('lancagelo','Lança de Gelo','m',2,'magia','foe',8,'c','Gelo',[['if','preso',[['hit',10]],[['hit',5]]]],{el:'gelo'});
 P('armadgelo','Armadura de Gelo','m',2,'truque','self',0,'c','Gelo',[['shield',8],['thorn',3]],{el:'gelo'});
-P('zero','Zero Absoluto','m',5,'magia','foe',6,'l','Gelo',[['anula'],['hit',13],['root'],['disarm'],['drain',2]],{el:'gelo'});
+P('zero','Zero Absoluto','m',5,'magia','foe',7,'l','Gelo',[['anula'],['hit',13],['root'],['disarm'],['drain',2]],{el:'gelo'});
 P('espelhogelo','Espelho de Gelo','m',1,'truque','self',0,'c','Gelo',[['shield',5],['draw',1]],{el:'gelo'});
-P('estatica','Estática','m',1,'magia','foe',5,'c','Raio',[['hit',5],['drain',1]],{el:'raio'});
-P('tempestade','Tempestade','m',4,'magia','foe',6,'e','Raio',[['multi',4,4]],{el:'raio'});
+P('estatica','Estática','m',1,'magia','foe',7,'c','Raio',[['hit',5],['drain',1]],{el:'raio'});
+P('tempestade','Tempestade','m',4,'magia','foe',7,'e','Raio',[['multi',4,4]],{el:'raio'});
 P('prisma','Prisma','m',2,'poder','self',0,'e','Raio',[['pw','combo',6]]);
 P('sobrecarga','Sobrecarga','m',0,'truque','self',0,'r','Raio',[['mana',2],['selfdrain',2]]);
-P('trovao','Trovão','m',3,'magia','sky',6,'r','Raio',[['hit',9],['disarm']],{el:'raio',a:'cruz'});
+P('trovao','Trovão','m',3,'magia','sky',7,'r','Raio',[['hit',9],['disarm']],{el:'raio',a:'cruz'});
 P('grimorio','Grimório','m',2,'poder','self',0,'r','Arcano',[['pw','magesc',4]]);
-P('misseis','Mísseis Arcanos','m',2,'magia','foe',5,'c','Arcano',[['multi',3,3]]);
+P('misseis','Mísseis Arcanos','m',2,'magia','foe',7,'c','Arcano',[['multi',3,3]]);
 P('pagina','Página Perdida','m',1,'truque','self',0,'r','Arcano',[['find','magia']]);
 P('dobra','Dobra no Espaço','m',2,'andar','tile',5,'r','Arcano',[['tele'],['draw',2]]);
 P('repulsao','Repulsão','m',2,'magia','self',0,'c','Arcano',[['hit',5],['push',3]],{a:'volta'});
-P('sifao','Sifão de Mana','m',2,'magia','foe',5,'r','Arcano',[['hit',6],['drain',1],['mana',1]]);
+P('sifao','Sifão de Mana','m',2,'magia','foe',6,'r','Arcano',[['hit',6],['drain',1],['mana',1]]);
 P('sabedoria','Sabedoria Antiga','m',3,'truque','self',0,'r','Arcano',[['draw',3],['shield',6]]);
-P('singular','Singularidade','m',5,'magia','sky',6,'l','Arcano',[['gather'],['hit',16]],{a:'quad'});
+P('singular','Singularidade','m',5,'magia','sky',7,'l','Arcano',[['gather'],['hit',16]],{a:'quad'});
 
 /* ================= ARQUEIRO ================= */
 /* Mira: marca o alvo e o proximo tiro doi mais */
@@ -1048,11 +1048,11 @@ P('guilhotina','Guilhotina','g',6,'golpe','adj',0,'r','Arma',[['hit',22],['heal'
 P('cidadela','Cidadela','g',6,'truque','self',0,'c','Muralha',[['shield',26],['heal',12],['firm']]);
 P('quebramundo','Quebra-Mundo','g',7,'golpe','self',0,'e','Fúria',[['anula'],['hit',25],['root']],{a:'perto'});
 P('colosso','Colosso','g',8,'poder','self',0,'l','Muralha',[['heal',16],['shield',16],['pw','esc',8],['edge',6]]);
-P('prisaogelo','Prisão de Gelo','m',5,'magia','foe',6,'e','Gelo',[['anula'],['hit',15],['root'],['drain',2]],{el:'gelo'});
+P('prisaogelo','Prisão de Gelo','m',5,'magia','foe',7,'e','Gelo',[['anula'],['hit',15],['root'],['drain',2]],{el:'gelo'});
 P('furacao','Furacão','m',6,'magia','self',0,'e','Raio',[['hit',18],['push',4]],{el:'raio',a:'perto'});
 P('egidearc','Égide Arcana','m',6,'truque','self',0,'r','Arcano',[['shield',20],['heal',10],['draw',1]]);
-P('erupcao','Erupção','m',7,'magia','sky',6,'c','Fogo',[['hit',26],['fire']],{el:'fogo',a:'quad'});
-P('colapso','Colapso Estelar','m',8,'magia','sky',7,'l','Arcano',[['hit',34],['disarm']],{a:'quad'});
+P('erupcao','Erupção','m',7,'magia','sky',7,'c','Fogo',[['hit',26],['fire']],{el:'fogo',a:'quad'});
+P('colapso','Colapso Estelar','m',8,'magia','sky',8,'l','Arcano',[['hit',34],['disarm']],{a:'quad'});
 P('balista','Tiro de Balista','a',5,'tiro','foe',7,'c','Distância',[['hit',15],['push',3]]);
 P('cerco','Cerco de Espinhos','a',6,'tiro','sky',6,'e','Veneno',[['anula'],['hit',12],['poison',4],['slow',2]],{a:'quad'});
 P('acampar','Acampamento','a',6,'truque','self',0,'r','Distância',[['heal',18],['shield',14],['cleanse']]);
@@ -1072,14 +1072,14 @@ P('seta','Flecha Leve','a',0,'tiro','foe',6,'c','Mira',[['hit',3]],{tok:1});
 P('minitrap','Armadilha Pequena','a',0,'truque','tile',3,'c','Armadilha',[['trap',5,{}]],{tok:1});
 
 /* ---- cartas leves e pesadas pra todo mundo: antes nenhuma comum passava de 3 de mana ---- */
-P('orbe','Orbe Arcano','m',2,'magia','foe',5,'c','Arcano',[['hit',7],['shield',7]]);
+P('orbe','Orbe Arcano','m',2,'magia','foe',6,'c','Arcano',[['hit',7],['shield',7]]);
 P('novagelo','Nova de Gelo','m',3,'magia','self',0,'c','Gelo',[['hit',4],['root']],{el:'gelo',a:'perto'});
-P('barragem','Barragem Arcana','m',5,'magia','foe',6,'c','Arcano',[['multi',3,6]]);
-P('cometa','Cometa de Gelo','m',6,'magia','foe',6,'c','Gelo',[['hit',21],['slow',2]],{el:'gelo'});
-P('galinha','Virar Galinha','m',4,'magia','foe',5,'r','Arcano',[['galinha',3]]);
+P('barragem','Barragem Arcana','m',5,'magia','foe',7,'c','Arcano',[['multi',3,6]]);
+P('cometa','Cometa de Gelo','m',6,'magia','foe',8,'c','Gelo',[['hit',21],['slow',2]],{el:'gelo'});
+P('galinha','Virar Galinha','m',4,'magia','foe',6,'r','Arcano',[['galinha',3]]);
 P('bloco','Bloco de Gelo','m',5,'truque','self',0,'r','Gelo',[['cleanse'],['shield',30],['selfroot']],{el:'gelo'});
-P('mar','Mar de Chamas','m',4,'magia','spot',5,'r','Fogo',[['fire',6,3]],{el:'fogo',a:'roda'});
-P('solar','Explosão Solar','m',8,'magia','foe',6,'e','Fogo',[['hit',38]],{el:'fogo'});
+P('mar','Mar de Chamas','m',4,'magia','spot',7,'r','Fogo',[['fire',6,3]],{el:'fogo',a:'roda'});
+P('solar','Explosão Solar','m',8,'magia','foe',8,'e','Fogo',[['hit',38]],{el:'fogo'});
 P('mortal','Golpe Mortal','g',4,'golpe','adj',0,'c','Fúria',[['hit',15],['ferida']]);
 P('paredao','Paredão','g',5,'truque','self',0,'c','Muralha',[['shield',22],['draw',1]]);
 P('arrasa','Golpe Arrasador','g',7,'golpe','adj',0,'c','Arma',[['hit',27],['weak',3]]);
@@ -1486,7 +1486,8 @@ const TEMD={'Fúria':'Quanto mais machucado você está, mais forte bate.',Mural
 const allowedSet=()=>!fil.set||fil.set==='n'||fil.set===cfg.cl;
 const ORD='crel',temasDe=set=>[...new Set(Object.keys(CARDS).filter(i=>!CARDS[i].tok&&(set?CARDS[i].cl===set:allowed(i,cfg.cl))).sort((a,b)=>(CARDS[a].cl==='n')-(CARDS[b].cl==='n')).map(i=>CARDS[i].tema))];
 const liso=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const tipo=c=>TIPOS[c.k]===c.tema?c.tema:`${TIPOS[c.k]}, ${c.tema}`;
+/* tipo, tema e de quantas casas ela alcanca */
+const ALC=c=>c.r&&!['self','adj'].includes(c.tg)?`. Alcance ${c.r}`:'',tipo=c=>(TIPOS[c.k]===c.tema?c.tema:`${TIPOS[c.k]}, ${c.tema}`)+ALC(c);
 const cartaMont=id=>{const c=CARDS[id],q=decks[cfg.cl][id]||0,m=tenho(id),cheio=total()>=30;if(!allowed(id,cfg.cl))return`<div class="${cardCls(id)} trava" data-id="${id}" style="--c:${kc(id)}">${cardHTML(id)}<span class="tp">${tipo(c)}</span><div class="qty"><span>Só ${CLASSES[c.cl].n}</span></div></div>`;if(!m)return`<div class="${cardCls(id)} trava semela" data-id="${id}" style="--c:${kc(id)}">${cardHTML(id)}<span class="tp">${RARN[c.rar]}. ${tipo(c)}</span><div class="qty"><span>Você não tem</span></div></div>`;return`<div class="${cardCls(id)}${q?' tem':''}" data-id="${id}" style="--c:${kc(id)}">${!LIVRE&&col.nova[id]?'<span class="nv">Nova</span>':''}${cardHTML(id)}<span class="tp">${tipo(c)}</span><div class="qty"><button data-m="${id}" aria-label="Tirar ${c.n}"${q?'':' disabled'}>−</button><span>${q} de ${m}</span><button data-p="${id}" aria-label="Pôr ${c.n}"${q<m&&!cheio?'':' disabled'}>+</button></div></div>`};
 /* ---------- meus baralhos: criar, salvar e escolher qual vai pra luta ---------- */
 function desenhaSalvos(){const c=cfg.cl,L=lista[c],n=total(),m=mudou(c),uso=aberto[c]===L.a;
