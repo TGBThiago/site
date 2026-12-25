@@ -174,7 +174,7 @@ button.ac:not(:disabled){background:#a32a34;box-shadow:inset 0 0 0 2px #ff9a8a}b
 /* historico: as ultimas jogadas do lado, a mais nova em cima */
 #hist{position:absolute;z-index:3;right:12px;top:66px;display:flex;flex-direction:column;align-items:flex-end;gap:7px}#hist[hidden]{display:none}#histL{display:flex;flex-direction:column;gap:7px}
 #histL button{position:relative;width:46px;height:46px;padding:0;border-radius:8px;background:var(--paper);border:3px solid #9a8fb0;display:grid;place-items:center}#histL .eu,.hl.eu{--h:#46b368}#histL .ele,.hl.ele{--h:#e0524c}#histL .eu,#histL .ele{border-color:var(--h)}
-#histL img{width:36px;height:36px;object-fit:contain}#histL b,.hl>b{font:400 19px/1 var(--px);color:#fff;text-shadow:2px 0 #1f1230,-2px 0 #1f1230,0 2px #1f1230,0 -2px #1f1230,1px 1px #1f1230,-1px 1px #1f1230,1px -1px #1f1230,-1px -1px #1f1230}#histL b{position:absolute;left:-9px;bottom:-5px}#histL .d,.hl .d{color:#ffb0a0}#histL .c,.hl .c{color:#9df5b0}#histL .e,.hl .e{color:#a5ecff}
+#histL img{width:36px;height:36px;object-fit:contain}#histL b,.hl>b{font:400 19px/1 var(--px);color:#fff;text-shadow:2px 0 #1f1230,-2px 0 #1f1230,0 2px #1f1230,0 -2px #1f1230,1px 1px #1f1230,-1px 1px #1f1230,1px -1px #1f1230,-1px -1px #1f1230}#histL b{position:absolute;left:-9px;bottom:-5px}#histL .d,.hl .d{color:#ffb0a0}#histL .eu .d,.hl.eu .d{color:#ffe28a}#histL .c,.hl .c{color:#9df5b0}#histL .e,.hl .e{color:#a5ecff}
 #histL button:first-child{animation:pula .3s}
 .hlist h3{font-size:22px;margin:14px 0 6px;color:var(--ink2)}.hl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:#eadfbe;border-radius:8px;padding:6px 12px 6px 8px;margin-bottom:6px}.hl.eu,.hl.ele{background:linear-gradient(90deg,var(--h) 5px,#eadfbe 5px);padding-left:12px}.hl img{width:42px;height:42px;object-fit:contain}.hl p{line-height:1.3}.hl p b{font:inherit;font-weight:800}.hl small{display:block;color:var(--ink2);font-size:14.5px}.hl>b{font-size:25px}.hlist{margin-bottom:16px}
 /* mao do rival */
@@ -353,7 +353,7 @@ body.navila #vila{display:block}body.navila #menu{display:none}
 <div id="abre" role="dialog" aria-label="Abrindo pacotinho"></div>
 <dialog id="dlg"></dialog>
 <div id="nova" role="status" hidden><span id="novaT"></span><button class="btn" id="novaB">Atualizar agora</button></div>
-<script>{const VERSAO='20261225200216';
+<script>{const VERSAO='20261225201224';
 /* Regras da luta. Sem tela: serve pro jogo e pra simulacao. */
 let W=16,H=16;const dim=n=>{W=H=n};
 const HAND_MAX=8,MANA_MAX=8,BASE_STEPS=3,FALL=12,DECK_SIZE=30;
@@ -1056,7 +1056,7 @@ P('colapso','Colapso Estelar','m',8,'magia','sky',8,'l','Arcano',[['hit',34],['d
 P('balista','Tiro de Balista','a',5,'tiro','foe',7,'c','Distância',[['hit',15],['push',3]]);
 P('cerco','Cerco de Espinhos','a',6,'tiro','sky',6,'e','Veneno',[['anula'],['hit',12],['poison',4],['slow',2]],{a:'quad'});
 P('acampar','Acampamento','a',6,'truque','self',0,'r','Distância',[['heal',18],['shield',14],['cleanse']]);
-P('salva','Salva Mortal','a',7,'tiro','foe',6,'e','Mira',[['multi',8,4]]);
+P('salva','Salva Mortal','a',7,'tiro','foe',6,'e','Mira',[['multi',6,4]]);
 P('destino','Flecha do Destino','a',8,'tiro','foe',9,'l','Mira',[['if','namira',[['hit',42]],[['hit',32]]]]);
 P('hino','Hino Sagrado','c',5,'luz','self',0,'c','Luz',[['heal',22],['shield',10]]);
 P('sentenca','Sentença Divina','c',6,'luz','foe',5,'e','Luz',[['anula'],['hit',20],['heal',10]]);
@@ -1074,7 +1074,7 @@ P('minitrap','Armadilha Pequena','a',0,'truque','tile',3,'c','Armadilha',[['trap
 /* ---- cartas leves e pesadas pra todo mundo: antes nenhuma comum passava de 3 de mana ---- */
 P('orbe','Orbe Arcano','m',2,'magia','foe',6,'c','Arcano',[['hit',7],['shield',7]]);
 P('novagelo','Nova de Gelo','m',3,'magia','self',0,'c','Gelo',[['hit',4],['root']],{el:'gelo',a:'perto'});
-P('barragem','Barragem Arcana','m',5,'magia','foe',7,'c','Arcano',[['multi',4,6]]);
+P('barragem','Barragem Arcana','m',5,'magia','foe',7,'c','Arcano',[['multi',4,5]]);
 P('cometa','Cometa de Gelo','m',6,'magia','foe',8,'c','Gelo',[['hit',21],['slow',2]],{el:'gelo'});
 P('galinha','Virar Galinha','m',4,'magia','foe',6,'r','Arcano',[['galinha',3]]);
 P('bloco','Bloco de Gelo','m',5,'truque','self',0,'r','Gelo',[['cleanse'],['shield',30],['selfroot']],{el:'gelo'});
@@ -1084,7 +1084,7 @@ P('mortal','Golpe Mortal','g',4,'golpe','adj',0,'c','Fúria',[['hit',15],['ferid
 P('paredao','Paredão','g',5,'truque','self',0,'c','Muralha',[['shield',22],['draw',1]]);
 P('arrasa','Golpe Arrasador','g',7,'golpe','adj',0,'c','Arma',[['hit',27],['weak',3]]);
 P('explosiva','Flecha Explosiva','a',4,'tiro','spot',6,'c','Distância',[['hit',13]],{a:'cruz'});
-P('saraivada','Saraivada','a',6,'tiro','foe',6,'c','Mira',[['multi',5,5]]);
+P('saraivada','Saraivada','a',6,'tiro','foe',6,'c','Mira',[['multi',5,4]]);
 P('furamuro','Flecha Colossal','a',7,'tiro','beam',7,'c','Distância',[['hit',24,{furo:1}]],{a:'linha'});
 P('martira','Martelo da Ira','c',4,'luz','foe',4,'c','Martelo',[['hit',13],['draw',1]]);
 P('fogosag','Fogo Sagrado','c',6,'luz','foe',5,'c','Luz',[['hit',17],['heal',9]]);
@@ -1900,7 +1900,8 @@ function anota(evs,q,o={}){if(!S)return;const al={},w=[];let ext='';
 /* o texto sai na hora, porque no online cada um le do seu lado */
 const hL=h=>{const L=Object.entries(h.x).map(([id,x])=>{const u=byId(S,+id),n=nomeU(u),l=[];if(u&&u.type==='barril')return x.x?'Estourou um barril':'';if(x.n)l.push(`${x.n} de dano`);if(x.a)l.push(`${x.a} no escudo`);if(l.length)return maiu(n)+` levou ${l.join(' e ')}`+(x.x?' e caiu':'')+(x.h?`, depois recuperou ${x.h}`:'');const m=[];if(x.h)m.push(`recuperou ${x.h} de vida`);if(x.e)m.push(`ficou com ${x.e} de escudo`);if(x.r)m.push('ficou preso');return m.length?maiu(n)+' '+m.join(' e '):''}).filter(Boolean);if(h.e)L.push(maiu(h.e));return L};
 const hIc=h=>h.k==='card'?ICO[h.c]:h.k==='pas'?ICO[PASS[h.c].i]:h.k==='ab'?ICO[ABI[byId(S,h.q)?.cl]]:h.k==='bicho'?PIC[byId(S,h.q)?.type]||ICO.u_caveira:h.k==='anda'?ICO[WIC[h.w[0]]]||ICO.u_passo:ICO[WIC[h.w[0]]]||(h.b&&h.b[1]==='c'?ICO.u_vida:ICO.u_estrela);
-const hCor=h=>h.q===EU?'eu':h.q?'ele':'';
+/* verde = bom pra voce, vermelho = ruim. Fogo, veneno e outros efeitos contam pra quem se deu bem, nao pra quem estava na vez */
+const hCor=h=>{if(!h.q)return'';let eu=h.q===EU;if(h.k==='efeito'||h.k==='anda'){const v=Object.entries(h.x).filter(([,x])=>x.n||x.a).map(([id])=>byId(S,+id)).filter(u=>u&&u.type!=='barril');if(v.length&&v.every(u=>u.team===byId(S,h.q)?.team))eu=!eu}return eu?'eu':'ele'};
 const hTit=h=>{const n=h.q===EU?'Você':h.q?maiu(nomeU(byId(S,h.q))):'',e=h.w.map(w=>WN[w]||w).join(' e ');return h.k==='card'?`${n} usou <b>${CARDS[h.c].n}</b>`:h.k==='ab'?`${n} deu o <b>ataque básico</b>`:h.k==='pas'?`${n} subiu de nível e pegou <b>${PASS[h.c].n}</b>`:h.k==='bicho'?`<b>${n}</b> atacou`:h.k==='anda'?`${n} andou${e?`: <b>${e}</b>`:''}`:e?`<b>${e}</b>`:'<b>Efeito do turno</b>'};
 const hTxt=h=>hL(h).map(x=>`<span>${x}</span>`).join('');
 function desenhaHist(){const r=$('histL');if(!r)return;const n=innerWidth<761?4:Math.max(3,Math.min(8,Math.floor((innerHeight-300)/52))),l=HIST.map((h,i)=>[h,i]).slice(-n).reverse();r.innerHTML=l.map(([h,i])=>`<button class="${hCor(h)}" data-h="${i}" aria-label="${(hTit(h)+'. '+hL(h).join('. ')).replace(/<[^>]*>/g,'')}"><img src="${hIc(h)}" alt="">${h.b?`<b class="${h.b[1]}">${h.b[0]}</b>`:''}</button>`).join('');$('hist').hidden=!HIST.length}
