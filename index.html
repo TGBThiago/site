@@ -353,7 +353,7 @@ body.navila #vila{display:block}body.navila #menu{display:none}
 <div id="abre" role="dialog" aria-label="Abrindo pacotinho"></div>
 <dialog id="dlg"></dialog>
 <div id="nova" role="status" hidden><span id="novaT"></span><button class="btn" id="novaB">Atualizar agora</button></div>
-<script>{const VERSAO='20261225193909';
+<script>{const VERSAO='20261225200216';
 /* Regras da luta. Sem tela: serve pro jogo e pra simulacao. */
 let W=16,H=16;const dim=n=>{W=H=n};
 const HAND_MAX=8,MANA_MAX=8,BASE_STEPS=3,FALL=12,DECK_SIZE=30;
@@ -431,7 +431,7 @@ const CARDS={
 const maxCopies=id=>CARDS[id].leg?1:2, allowed=(id,cl)=>!CARDS[id].tok&&(CARDS[id].cl==='n'||CARDS[id].cl===cl);
 const D=(two,one)=>{const o={};two.split(' ').forEach(c=>o[c]=2);one&&one.split(' ').forEach(c=>o[c]=1);return o};
 const CLASSES={
- g:{n:'Guerreiro',hp:132,st:3,ab:{n:'Golpe de Espada',v:7,r:1,d:'7 de dano em quem está do lado'},d:'Bate de perto, empurra e aguenta pancada.',
+ g:{n:'Guerreiro',hp:124,st:3,ab:{n:'Golpe de Espada',v:7,r:1,d:'7 de dano em quem está do lado'},d:'Bate de perto, empurra e aguenta pancada.',
   tree:{2:['mao','couraca'],3:['sede','firme'],4:['berserker','fortaleza']},
   jeito:{n:'Embalo',i:'esporas',d:'Acertou o ataque básico, ganha 2 passos.'},
   decks:{'Fúria':D('corte pedrada quebra extra investida gancho afiar espadada giro redemoinho salto grito','juntar provocar execucao martelada terremoto giganta'),
@@ -442,12 +442,12 @@ const CLASSES={
   decks:{'Piromante':D('labareda raio flecha estaca chamas gelo bola parede relampago barreira volta extra','runa meditar vendaval teleporte meteoro chama'),
    'Arcano':D('raio estaca eco flecha coice gelo relampago drenar corrente barreira volta extra','gelado treino vendaval teleporte ilusao meteoro')}},
 };
-CLASSES.a={n:'Arqueiro',hp:118,st:3,ab:{n:'Flechada',v:3,r:5,d:'3 de dano a até 5 casas'},d:'Marca o alvo, arma o chão e nunca deixa chegar perto.',
+CLASSES.a={n:'Arqueiro',hp:125,st:3,ab:{n:'Flechada',v:3,r:5,d:'3 de dano a até 5 casas'},d:'Marca o alvo, arma o chão e nunca deixa chegar perto.',
   tree:{2:['olho','leve'],3:['alvo','armeiro'],4:['falcoeiro','toxico']},
  jeito:{n:'Pé Firme',i:'p_alvo',d:'Se você não andou no turno, o ataque básico dá +2 e alcança 1 casa a mais.'},
  decks:{'Caçador':D('mirar certeira tiroduplo presa sinal cabeca recuado longo correr falcao aljava tirofinal','rolar assobio mestrearq chuva alta concentrar'),
   'Armadilheiro':D('urso estrepes gas flechaven recuado isca certeira flechavento toxina nuvem mina correr','detonar campo oficina cobra catalisador rolar')}};
-CLASSES.c={n:'Clérigo',hp:152,st:3,ab:{n:'Golpe de Martelo',v:6,r:1,d:'6 de dano em quem está do lado'},d:'Chega perto, desce o martelo, solta magia de luz e se cura.',
+CLASSES.c={n:'Clérigo',hp:147,st:3,ab:{n:'Golpe de Martelo',v:6,r:1,d:'6 de dano em quem está do lado'},d:'Chega perto, desce o martelo, solta magia de luz e se cura.',
   tree:{2:['bencao','vigor'],3:['luzard','punho'],4:['devoto','cruzado']},
  jeito:{n:'Golpe de Fé',i:'u_fe',d:'Acertou o ataque básico, ganha 1 de Fé e cura 2. Carta de cura também dá 1 de Fé.'},
  decks:{'Luz':D('curar luzsagrada castigo julgamento toque oracao palavra egide nova asas aguabenta carga','fonte relicario anjo milagre iradivina curamaior'),
@@ -456,9 +456,9 @@ CLASSES.c={n:'Clérigo',hp:152,st:3,ab:{n:'Golpe de Martelo',v:6,r:1,d:'6 de dan
 const PRA={mao:'empurrar',couraca:'escudo',sede:'ataque básico',firme:'escudo',berserker:'golpes',fortaleza:'escudo',brasa:'fogo',fria:'gelo',inferno:'fogo',fluxo:'muita carta barata',incendiario:'fogo',maestria:'carta cara',olho:'tiro de longe',leve:'fugir e andar',alvo:'Na Mira',armeiro:'armadilha',falcoeiro:'qualquer baralho',toxico:'veneno',bencao:'cura',vigor:'golpes de martelo',luzard:'magia de luz',punho:'Fé e ataque básico',devoto:'magia de luz',cruzado:'golpes de martelo'};
 /* as que nao estao na tree de nenhuma classe ficam guardadas pra depois */
 const PASS={
- olho:{n:'Olho de Águia',i:'p_olho',d:'Seus tiros a 4 casas ou mais dão +2 de dano.'},
+ olho:{n:'Olho de Águia',i:'p_olho',d:'Suas cartas de tiro a 4 casas ou mais dão +2 de dano.'},
  leve:{n:'Pé Leve',i:'p_leve',d:'Anda 2 casas a mais, e andar não tira o bônus do Pé Firme.'},
- alvo:{n:'Alvo Fácil',i:'p_alvo',d:'O tiro em quem está Na Mira dá mais 2 de dano.'},
+ alvo:{n:'Alvo Fácil',i:'p_alvo',d:'A carta de tiro em quem está Na Mira dá mais 2 de dano.'},
  rapido:{n:'Tiro Rápido',i:'p_rapido',d:'Você tem 2 ataques básicos por turno em vez de 1.'},
  toxico:{n:'Veneno Forte',i:'p_toxico',d:'Todo veneno seu tira 1 a mais por turno.'},
  armeiro:{n:'Mestre das Armadilhas',i:'p_armeiro',d:'Suas armadilhas dão +4 de dano e prendem quem pisar.'},
@@ -578,14 +578,14 @@ function hurt(s,u,n,ev,why,src){if(u.hp<=0||n<=0)return;if(!why&&u.open)n+=u.ope
 function end(s){const h=boss(s,0),f=boss(s,1);if(h.hp<=0)s.over='lose';else if(f.hp<=0)s.over='win'}
 const around=(x,y)=>{const o=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if((a||b)&&inside(x+a,y+b))o.push([x+a,y+b]);return o};
 /* golpe de carta ou habilidade: soma nivel e passivas */
-function strike(s,u,e,n,ev,id,furo){if(!e||e.hp<=0)return;const bas=!CARDS[id],c=CARDS[id]||{cl:u.cl,k:BK[u.cl],el:u.cl==='m'?u.staff||'raio':''},pw=u.pw||{};let v=n+(u.atk||0)+(pw.forca||0);
+function strike(s,u,e,n,ev,id,furo){if(!e||e.hp<=0)return;const bas=!CARDS[id],c=CARDS[id]||{cl:u.cl,k:BK[u.cl],el:u.cl==='m'?u.staff||'raio':''},pw=u.pw||{};/* carta de varios golpes: nivel, Mira e passiva entram so no primeiro; os outros dao o que esta escrito */const eco=s.eco;let v=n+(eco?0:(u.atk||0)+(pw.forca||0));
  const spell=c.k==='magia'||c.k==='luz',tiro=c.k==='tiro',golpe=!spell&&!tiro,d=dist(u,e),fraco=e.hp<e.max/2;
- if(!spell){v+=u.war||0;if(u.ready){v+=u.ready;u.ready=0}}
+ if(!eco){if(!spell){v+=u.war||0;if(u.ready){v+=u.ready;u.ready=0}}
  if(golpe){if(has(u,'berserker'))v+=3;if(has(u,'cruzado'))v+=2;if(has(u,'fortaleza'))v+=Math.floor((u.shield||0)/3)}
- if(tiro){if(d>=4&&has(u,'olho'))v+=2;if(d>=5&&pw.longe)v+=pw.longe;if(fraco&&has(u,'certeiro'))v+=3;if(e.mira){v+=3+(has(u,'alvo')?2:0);e.mira--}}
+ /* Mira e bonus de tiro valem pra carta; o ataque basico, que e de graca, nao usa */if(tiro&&!bas){if(d>=4&&has(u,'olho'))v+=2;if(d>=5&&pw.longe)v+=pw.longe;if(fraco&&has(u,'certeiro'))v+=3;if(e.mira){v+=3+(has(u,'alvo')?2:0);e.mira--}}
  if(c.el==='fogo')v+=(has(u,'inferno')?3:0)+(pw.fogo||0);
  if(c.k==='luz'&&has(u,'luzard'))v+=2;const froze=e.root||e.rooted;if(spell&&froze&&has(u,'fria'))v+=4;
- v=Math.max(0,v-(u.weak||0));
+ v=Math.max(0,v-(u.weak||0))}
  hurt(s,e,v,ev,undefined,furo?'furo':undefined);const t=e.team===1-u.team?(e.thorn||0)+(has(e,'espinhos')&&d===1?4:0):0;if(t&&u.hp>0&&!u.spk){u.spk=1;hurt(s,u,t,ev,'espinhos')}if(c.el&&u.cl==='m'&&e.team===1-u.team)mix(s,u,e,c.el,ev);
  if(golpe&&has(u,'vigor')&&u.hp>0&&e.team!==2)heal(u,2,ev)}
 /* elementos: o golpe marca o alvo; um elemento diferente em cima da marca vira combo */
@@ -874,7 +874,7 @@ P('sanguequente','Sangue Quente','g',0,'truque','self',0,'r','Fúria',[['self',4
 P('ira','Ira','g',1,'poder','self',0,'e','Fúria',[['pw','ira',4]]);
 P('cabecada','Cabeçada','g',1,'golpe','adj',0,'c','Fúria',[['hit',12,{furo:1}],['self',3]]);
 P('desespero','Golpe Desesperado','g',2,'golpe','adj',0,'r','Fúria',[['hitper',9,1,'perdida',{div:6,max:12}]]);
-P('frenesi','Frenesi','g',3,'golpe','adj',0,'r','Fúria',[['multi',6,3,{furo:1}],['ferida']]);
+P('frenesi','Frenesi','g',3,'golpe','adj',0,'r','Fúria',[['multi',7,3,{furo:1}],['ferida']]);
 P('sanguinario','Machado Sanguinário','g',2,'golpe','adj',0,'c','Fúria',[['hit',8],['heal',5]]);
 P('rasgar','Rasgar','g',1,'golpe','adj',0,'c','Fúria',[['hit',6,{furo:1}],['bleed',3],['ferida']]);
 P('ultimaforca','Última Força','g',4,'golpe','adj',0,'l','Fúria',[['if','ferido',[['hit',24]],[['hit',15]]]]);
@@ -914,12 +914,12 @@ P('armadgelo','Armadura de Gelo','m',2,'truque','self',0,'c','Gelo',[['shield',8
 P('zero','Zero Absoluto','m',5,'magia','foe',7,'l','Gelo',[['anula'],['hit',13],['root'],['disarm'],['drain',2]],{el:'gelo'});
 P('espelhogelo','Espelho de Gelo','m',1,'truque','self',0,'c','Gelo',[['shield',5],['draw',1]],{el:'gelo'});
 P('estatica','Estática','m',1,'magia','foe',7,'c','Raio',[['hit',5],['drain',1]],{el:'raio'});
-P('tempestade','Tempestade','m',4,'magia','foe',7,'e','Raio',[['multi',4,4]],{el:'raio'});
+P('tempestade','Tempestade','m',4,'magia','foe',7,'e','Raio',[['multi',5,4]],{el:'raio'});
 P('prisma','Prisma','m',2,'poder','self',0,'e','Raio',[['pw','combo',6]]);
 P('sobrecarga','Sobrecarga','m',0,'truque','self',0,'r','Raio',[['mana',2],['selfdrain',2]]);
 P('trovao','Trovão','m',3,'magia','sky',7,'r','Raio',[['hit',9],['disarm']],{el:'raio',a:'cruz'});
 P('grimorio','Grimório','m',2,'poder','self',0,'r','Arcano',[['pw','magesc',4]]);
-P('misseis','Mísseis Arcanos','m',2,'magia','foe',7,'c','Arcano',[['multi',3,3]]);
+P('misseis','Mísseis Arcanos','m',2,'magia','foe',7,'c','Arcano',[['multi',4,3]]);
 P('pagina','Página Perdida','m',1,'truque','self',0,'r','Arcano',[['find','magia']]);
 P('dobra','Dobra no Espaço','m',2,'andar','tile',5,'r','Arcano',[['tele'],['draw',2]]);
 P('repulsao','Repulsão','m',2,'magia','self',0,'c','Arcano',[['hit',5],['push',3]],{a:'volta'});
@@ -931,10 +931,10 @@ P('singular','Singularidade','m',5,'magia','sky',7,'l','Arcano',[['gather'],['hi
 /* Mira: marca o alvo e o proximo tiro doi mais */
 P('mirar','Mirar','a',0,'truque','foe',8,'c','Mira',[['mira',1]]);
 P('certeira','Flecha Certeira','a',1,'tiro','foe',7,'c','Mira',[['hit',5]]);
-P('tiroduplo','Tiro Duplo','a',2,'tiro','foe',6,'c','Mira',[['multi',4,2]]);
+P('tiroduplo','Tiro Duplo','a',2,'tiro','foe',6,'c','Mira',[['multi',5,2]]);
 P('presa','Marcar Presa','a',1,'truque','foe',8,'c','Mira',[['mira',2],['slow',1]]);
 P('cabeca','Tiro na Cabeça','a',3,'tiro','foe',7,'r','Mira',[['if','namira',[['hit',17,{furo:1}]],[['hit',11,{furo:1}]]],['ferida']]);
-P('rajada','Rajada de Flechas','a',3,'tiro','foe',6,'c','Mira',[['multi',3,4,{furo:1}]]);
+P('rajada','Rajada de Flechas','a',3,'tiro','foe',6,'c','Mira',[['multi',3,5,{furo:1}]]);
 P('concentrar','Concentração','a',1,'truque','self',0,'c','Mira',[['ready',8],['selfroot']]);
 P('tirofinal','Tiro Final','a',3,'tiro','foe',6,'c','Mira',[['if','fraco',[['hit',15]],[['hit',9]]]]);
 P('perfurante','Flecha Perfurante','a',2,'tiro','beam',7,'c','Mira',[['hit',8,{furo:1}]],{a:'linha'});
@@ -1021,7 +1021,7 @@ P('carga','Carga Santa','c',2,'andar','line',6,'c','Martelo',[['dash'],['hit',7]
 P('juizo','Juízo Final','c',5,'golpe','adj',0,'l','Martelo',[['hitper',16,2,'fe',{max:16,gasta:1}],['root']]);
 P('quebraossos','Quebra-Ossos','c',2,'golpe','adj',0,'c','Martelo',[['hit',11],['weak',3]]);
 P('zelo','Zelo','c',1,'truque','self',0,'r','Martelo',[['atks',1],['steps',1]]);
-P('ritmo','Ritmo de Batalha','c',2,'golpe','adj',0,'r','Martelo',[['multi',5,2,{furo:1}],['atks',1]]);
+P('ritmo','Ritmo de Batalha','c',2,'golpe','adj',0,'r','Martelo',[['multi',6,2,{furo:1}],['atks',1]]);
 P('herege','Marca do Herege','c',1,'luz','foe',6,'r','Martelo',[['expose',3],['draw',1]]);
 /* Protecao */
 P('egide','Égide','c',1,'truque','self',0,'c','Proteção',[['shield',12]]);
@@ -1056,7 +1056,7 @@ P('colapso','Colapso Estelar','m',8,'magia','sky',8,'l','Arcano',[['hit',34],['d
 P('balista','Tiro de Balista','a',5,'tiro','foe',7,'c','Distância',[['hit',15],['push',3]]);
 P('cerco','Cerco de Espinhos','a',6,'tiro','sky',6,'e','Veneno',[['anula'],['hit',12],['poison',4],['slow',2]],{a:'quad'});
 P('acampar','Acampamento','a',6,'truque','self',0,'r','Distância',[['heal',18],['shield',14],['cleanse']]);
-P('salva','Salva Mortal','a',7,'tiro','foe',6,'e','Mira',[['multi',7,4]]);
+P('salva','Salva Mortal','a',7,'tiro','foe',6,'e','Mira',[['multi',8,4]]);
 P('destino','Flecha do Destino','a',8,'tiro','foe',9,'l','Mira',[['if','namira',[['hit',42]],[['hit',32]]]]);
 P('hino','Hino Sagrado','c',5,'luz','self',0,'c','Luz',[['heal',22],['shield',10]]);
 P('sentenca','Sentença Divina','c',6,'luz','foe',5,'e','Luz',[['anula'],['hit',20],['heal',10]]);
@@ -1074,7 +1074,7 @@ P('minitrap','Armadilha Pequena','a',0,'truque','tile',3,'c','Armadilha',[['trap
 /* ---- cartas leves e pesadas pra todo mundo: antes nenhuma comum passava de 3 de mana ---- */
 P('orbe','Orbe Arcano','m',2,'magia','foe',6,'c','Arcano',[['hit',7],['shield',7]]);
 P('novagelo','Nova de Gelo','m',3,'magia','self',0,'c','Gelo',[['hit',4],['root']],{el:'gelo',a:'perto'});
-P('barragem','Barragem Arcana','m',5,'magia','foe',7,'c','Arcano',[['multi',3,6]]);
+P('barragem','Barragem Arcana','m',5,'magia','foe',7,'c','Arcano',[['multi',4,6]]);
 P('cometa','Cometa de Gelo','m',6,'magia','foe',8,'c','Gelo',[['hit',21],['slow',2]],{el:'gelo'});
 P('galinha','Virar Galinha','m',4,'magia','foe',6,'r','Arcano',[['galinha',3]]);
 P('bloco','Bloco de Gelo','m',5,'truque','self',0,'r','Gelo',[['cleanse'],['shield',30],['selfroot']],{el:'gelo'});
@@ -1084,7 +1084,7 @@ P('mortal','Golpe Mortal','g',4,'golpe','adj',0,'c','Fúria',[['hit',15],['ferid
 P('paredao','Paredão','g',5,'truque','self',0,'c','Muralha',[['shield',22],['draw',1]]);
 P('arrasa','Golpe Arrasador','g',7,'golpe','adj',0,'c','Arma',[['hit',27],['weak',3]]);
 P('explosiva','Flecha Explosiva','a',4,'tiro','spot',6,'c','Distância',[['hit',13]],{a:'cruz'});
-P('saraivada','Saraivada','a',6,'tiro','foe',6,'c','Mira',[['multi',5,4]]);
+P('saraivada','Saraivada','a',6,'tiro','foe',6,'c','Mira',[['multi',5,5]]);
 P('furamuro','Flecha Colossal','a',7,'tiro','beam',7,'c','Distância',[['hit',24,{furo:1}]],{a:'linha'});
 P('martira','Martelo da Ira','c',4,'luz','foe',4,'c','Martelo',[['hit',13],['draw',1]]);
 P('fogosag','Fogo Sagrado','c',6,'luz','foe',5,'c','Luz',[['hit',17],['heal',9]]);
@@ -1129,7 +1129,7 @@ function frase(f,c){const[o,n,b,x,y]=f,on=ONDE[c.a]||'';switch(o){
  case'weak':return`${c.a?'Inimigos a até 3 casas dão':'O alvo dá'} ${n} a menos por golpe.`;case'disarm':return'Desarma.';case'drain':return`O alvo perde ${n} de mana no próximo turno.`;case'expose':return`O alvo leva +${n} por golpe neste turno.`;case'mira':return n>1?`Na Mira ${n}.`:'Na Mira.';
  case'fe':return`Ganha ${n} de Fé.`;case'shield':return`${n} de escudo.`;case'heal':return`Cura ${n}.`;case'xp':return`Ganha ${n} de XP.`;case'galinha':return`O alvo vira galinha no próximo turno dele: sem ataque básico e com ${n} de mana a menos.`;case'draw':return`Compra ${pl(n,'carta','cartas')}.`;case'steps':return`+${pl(n,'passo','passos')}.`;case'mana':return`+${n} de mana.`;case'atks':return`+${pl(n,'ataque básico','ataques básicos')} neste turno.`;case'edge':return`Ataque básico +${n} até o fim da luta.`;case'smash':return`Seu próximo ataque básico dá +${n} e empurra 2.`;case'war':return`Seus ataques dão +${n} neste turno.`;case'ready':return`Seu próximo ${c.cl==='a'?'tiro':'golpe'} dá +${n}.`;case'charge':return`No próximo turno, seu primeiro golpe dá +${n}.`;case'thorn':return`Quem te acertar leva ${n}.`;case'firm':return'Ninguém te empurra nem puxa.';case'regen':return`Cura ${n} por turno, por 3 turnos.`;case'self':return`Você perde ${n} de vida.`;case'selfroot':return'Você não anda no próximo turno.';case'selfdrain':return`Você começa o próximo turno com ${n} de mana a menos.`;case'ferida':return'O alvo cura só metade no próximo turno.';case'anula':return'Quebra os Poderes do alvo.';case'cleanse':return'Tira tudo de ruim de você.';
  case'trap':{const e=[`${n} de dano`];if(b.root)e.push('prende');if(b.poison)e.push(`Veneno ${b.poison}`);if(b.bleed)e.push(`Sangramento ${b.bleed}`);if(b.mira)e.push(`Na Mira ${b.mira}`);if(b.push)e.push(`empurra ${b.push}`);return`${c.a==='tres'?'Arma 3 casas lado a lado':c.a==='quad'?'Enche 9 casas de minas':'Arma uma casa'}. Quem pisar: ${e.join(', ')}.`}
- case'pil':return'Levanta um pilar por 3 turnos.';case'back':return`Você recua ${n}.`;case'tele':return c.pulo?`Pula até ${c.r} casas.`:`Aparece a até ${c.r} casas.`;case'follow':return'Você vai junto.';case'dash':return`Corre até ${c.r} casas em linha reta.`;case'gather':return'Puxa todo mundo pro centro.';case'detona':return`Todas as suas armadilhas explodem: ${n} de dano em volta de cada uma.`;case'falcaoja':return`O falcão ataca o alvo ${n} vezes agora. Sem falcão, 2 de dano cada.`;case'add':return`Põe ${n==='seta'?b+' Flechas Leves':b+' Armadilhas'} na sua mão.`;case'find':return n==='magia'?'Escolha 1 de 3 magias pra ganhar.':'Escolha 1 de 3 cartas da sua classe.';case'dobraveneno':return'Dobra o veneno do alvo.';case'healmiss':return'Cura metade da vida que você perdeu.';
+ case'pil':return'Levanta um pilar por 3 turnos.';case'back':return`Você recua ${n}.`;case'tele':return c.pulo?`Pula até ${c.r} casas.`:`Aparece a até ${c.r} casas.`;case'follow':return'Você vai junto.';case'dash':return`Corre até ${c.r} casas em linha reta.`;case'gather':return'Puxa todo mundo pro centro.';case'detona':return`Todas as suas armadilhas explodem: ${n} de dano em quem estiver em cima ou do lado de uma, +3 por armadilha a mais, até +15.`;case'falcaoja':return`O falcão ataca o alvo ${n} vezes agora. Sem falcão, 2 de dano cada.`;case'add':return`Põe ${n==='seta'?b+' Flechas Leves':b+' Armadilhas'} na sua mão.`;case'find':return n==='magia'?'Escolha 1 de 3 magias pra ganhar.':'Escolha 1 de 3 cartas da sua classe.';case'dobraveneno':return'Dobra o veneno do alvo.';case'healmiss':return'Cura metade da vida que você perdeu.';
  case'pw':return PWT[n](b);
  case'if':{const a=b.map(q=>frase(q,c)).join(' ');if(!x)return`Se ${COND[n]}: ${a[0].toLowerCase()+a.slice(1)}`;const z=x.map(q=>frase(q,c)).join(' ');if(b[0][0]===x[0][0]){const r=b.slice(1).map(q=>frase(q,c)).join(' ');return`${z} Se ${COND[n]}, ${b[0][1]}.${r?' '+r:''}`}return`${z} Se ${COND[n]}: ${a[0].toLowerCase()+a.slice(1)}`}}
  return'?'}
@@ -1162,7 +1162,7 @@ function efeito(s,u,c,id,x,y,ev,l,k){c.id=id;
  for(const f of l){const[o,n,b,q,z]=f;if(u.hp<=0||s.over)return;const e=k.e;
   switch(o){
   case'hit':k.furo=b&&b.furo;bate(()=>n);k.an=0;break;
-  case'multi':k.furo=q&&q.furo;for(let i=0;i<b&&T().some(o=>o.hp>0)&&!s.over;i++){k.an=0;bate(()=>n)}k.an=0;break;
+  case'multi':k.furo=q&&q.furo;for(let i=0;i<b&&T().some(o=>o.hp>0)&&!s.over;i++){k.an=0;s.eco=i?1:0;bate(()=>n)}s.eco=0;k.an=0;break;
   case'hitper':{const m=Math.min(z.max??99,Math.floor(conta(s,u,e,q)/(z.div||1))*b);if(z.gasta){if(q==='fe')u.fe=0;else u.shield=0}bate(()=>n+m);k.an=0;break}
   case'shieldper':shield(u,n+Math.min(z.max??99,Math.floor(conta(s,u,e,q))*b),ev);break;
   case'push':T().sort((a,b)=>dist(u,b)-dist(u,a)).forEach(o=>{if(o.hp>0)push(s,o,...(c.a?away(u,o):[dx,dy].some(v=>v)&&(!dx||!dy)?[dx,dy]:away(u,o)),n,ev,u)});break;
@@ -1196,7 +1196,7 @@ function efeito(s,u,c,id,x,y,ev,l,k){c.id=id;
   case'follow':if(e)while(e.hp>0&&free(s,u.x+dx,u.y+dy)&&dist(u,e)>1&&(dx||dy)){u.x+=dx;u.y+=dy;ev.push({t:'dash',id:u.id,to:[u.x,u.y]});if(enter(s,u,ev))break}break;
   case'dash':for(;;){const a=u.x+dx,g=u.y+dy;if(!free(s,a,g)||(u.x===x&&u.y===y))break;u.x=a;u.y=g;ev.push({t:'dash',id:u.id,to:[a,g]});if(enter(s,u,ev))break}if(!e||dist(u,e)>1)return;break;
   case'gather':for(const o of alive(s).filter(o=>o.team!==u.team&&o.type!=='barril'&&dist(o,{x,y})<=4&&dist(o,{x,y})>0))puxa(s,{x,y},o,3,ev);k.T=null;break;
-  case'detona':for(const g in s.haz){const h=s.haz[g];if(h.t!=='trap'||h.own!==u.id)continue;delete s.haz[g];const a=g%W,m=g/W|0;ev.push({t:'boom',x:a,y:m,big:1});for(const p of[[a,m],...around(a,m)]){const o=at(s,...p);if(o&&o.team!==u.team)strike(s,u,o,n+(has(u,'armeiro')?4:0),ev,id)}}break;
+  case'detona':{/* varias armadilhas em cima do mesmo alvo nao somam tudo: a primeira da o dano cheio e cada outra da mais 3 */const at0={};for(const g in s.haz){const h=s.haz[g];if(h.t!=='trap'||h.own!==u.id)continue;delete s.haz[g];const a=g%W,m=g/W|0;ev.push({t:'boom',x:a,y:m,big:1});for(const p of[[a,m],...around(a,m)]){const o=at(s,...p);if(o&&o.team!==u.team){at0[o.id]=(at0[o.id]||0)+1}}}for(const q in at0){const o=byId(s,+q);if(o&&o.hp>0)strike(s,u,o,n+(has(u,'armeiro')?4:0)+Math.min(5,at0[q]-1)*3,ev,id)}break}
   case'falcaoja':{const v=(u.pw.falcao||0)+(has(u,'falcoeiro')?2:0)||2;for(let i=0;i<n;i++)falcao(s,u,v,ev,e);break}
   case'add':poe(u,n,b,ev);break;
   case'find':discover(s,u,ev,n==='magia'?q=>q.k==='magia'&&q.cl===u.cl:q=>q.cl===u.cl);break;
@@ -1221,7 +1221,7 @@ function ideias(s,id,ab=1){const u=byId(s,id),L=[],seen={},foes=alive(s).filter(
  return L}
 function*resposta(s,id,max){startTurn(s,id);for(let i=0;i<max&&!s.over;i++){const u=byId(s,id);while(!s.over&&canLevel(u))choose(s,id,options(u)[passivaBoa(u,options(u))]);yield;const a=botStep(s,id);if(!a)break;for(const x of a)if(!s.over)act(s,id,x)}if(!s.over)fimTurno(s,id)}
 /* devolve a lista de jogadas do plano escolhido (vazia = nao vale fazer mais nada) */
-function*pensa(s0,id,{larg=6,top=5,am=2,volta=0,limite=0,abrigo=1}={}){const t0=Date.now(),tarde=f=>limite&&Date.now()-t0>limite*f;
+function*pensa(s0,id,{larg=6,top=5,am=2,volta=0,limite=0,abrigo=1,cego=0}={}){const t0=Date.now(),tarde=f=>limite&&Date.now()-t0>limite*f;
  const s=imagina(s0,id),v0=score(s,id);let F=[{s,v:v0,p:[]}];const T=[{s,v:v0,p:[]}];
  for(let d=0;d<8&&F.length&&!tarde(.5);d++){const N=[];
   for(const n of F)for(const a of ideias(n.s,id,abrigo)){const c=clone(n.s);act(c,id,a);const u=byId(c,id),p=[...n.p,a];yield;
@@ -1229,7 +1229,7 @@ function*pensa(s0,id,{larg=6,top=5,am=2,volta=0,limite=0,abrigo=1}={}){const t0=
   N.sort((a,b)=>b.v-a.v);if(N[0]&&N[0].s.over&&N[0].v>100)return N[0].p;
   const vis=new Set,G=[];for(const n of N){const u=byId(n.s,id),k=u.x+','+u.y+','+u.mana+','+u.hand.length+','+u.hp+','+u.shield+','+n.s.units.map(q=>q.hp).join();if(vis.has(k))continue;vis.add(k);G.push(n);if(G.length>=larg)break}
   T.push(...G);F=G.filter(n=>!n.lv&&!n.s.over)}
- T.sort((a,b)=>b.v-a.v);const C=[];
+ T.sort((a,b)=>b.v-a.v);if(cego)return T[0].p;const C=[];
  /* pra cada plano bom: ficar onde esta ou correr pra longe com os passos que sobram */
  for(const n of T.slice(0,top)){C.push(n);if(n.s.over||n.lv)continue;const u=byId(n.s,id),f=n.s.units.find(e=>e.main&&e.team!==u.team);if(!f)continue;
   const r=Object.values(reach(n.s,u)).filter(p=>p.z<50&&(p.x!==u.x||p.y!==u.y)).sort((a,b)=>dist(b,f)-dist(a,f));
