@@ -315,7 +315,7 @@ body.navila #vila{display:block}body.navila #menu{display:none}
 #lojaC{max-width:1020px;margin:auto;padding:26px 20px 40px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:44px;align-items:start}
 .lvit{display:grid;justify-items:center;gap:14px;text-align:center}.lvit p{font-size:17px}#lPac{position:relative;padding:12px 30px;background:none;border-radius:12px}#lPac img{width:204px;display:block;image-rendering:pixelated;filter:drop-shadow(0 14px 0 rgba(43,27,61,.16))}#lPac:not(:disabled){cursor:pointer;animation:boia 2.6s ease-in-out infinite}#lPac:disabled img{filter:grayscale(.75) opacity(.55)}#lPac:not(:disabled):hover img{filter:drop-shadow(0 14px 0 rgba(43,27,61,.16)) brightness(1.08)}@keyframes boia{50%{transform:translateY(-7px)}}#lPac i{position:absolute;right:14px;top:4px;background:var(--red);color:#fff;font:400 27px/1 var(--px);padding:6px 11px;border-radius:8px}#lPac.pula{animation:pula .35s}
 .lvit .grande{font-size:27px;min-height:58px;width:100%}#loja .btn:disabled{opacity:.45;cursor:default}
-.linf h3{font-size:25px;margin:0 0 10px}.linf h3:not(:first-child){margin-top:24px}.sb{font-size:15.5px;line-height:1.45;color:var(--ink2);margin-top:10px;max-width:62ch}.sb b{color:var(--ink)}#lCl button{background:var(--paper)}#lCl button[aria-pressed=true]{background:var(--panel)}
+.linf h3{font-size:25px;margin:0 0 10px}.linf h3:not(:first-child){margin-top:24px}.sb{font-size:15.5px;line-height:1.45;color:var(--ink2);margin-top:10px;max-width:62ch}.sb b{color:var(--ink)}.lbar{height:12px;max-width:420px;margin-top:10px;border-radius:6px;background:#e0cf9f;overflow:hidden}.lbar u{display:block;height:100%;background:#58c779}
 .lcomp{display:flex;flex-wrap:wrap;gap:12px}.lcomp .btn{display:flex;align-items:center;justify-content:center;gap:10px;flex:1 1 210px;font-size:25px;min-height:60px}.lcomp img{width:34px;height:34px;object-fit:contain}.cOuro{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #b27a14}.cDia{background:#2f7fb8;box-shadow:0 4px 0 #1b4f78}
 .ltab{border-collapse:collapse;width:100%;max-width:560px;font-size:16.5px}.ltab th{font:400 17px/1.1 var(--px);color:var(--ink2);text-align:left;padding:4px 10px 6px 0}.ltab td{padding:8px 10px 8px 0;border-top:2px solid #e0cf9f;font-variant-numeric:tabular-nums}.ltab td:first-child{font:400 21px/1 var(--px)}.ltab i{display:inline-block;width:13px;height:13px;margin-right:10px;transform:rotate(45deg);border:2px solid var(--panel);border-radius:3px}.ltab img{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
 /* abrindo o pacotinho */
@@ -348,7 +348,7 @@ body.navila #vila{display:block}body.navila #menu{display:none}
 <div id="abre" role="dialog" aria-label="Abrindo pacotinho"></div>
 <dialog id="dlg"></dialog>
 <div id="nova" role="status" hidden><span id="novaT"></span><button class="btn" id="novaB">Atualizar agora</button></div>
-<script>{const VERSAO='20261225173044';
+<script>{const VERSAO='20261225174934';
 /* Regras da luta. Sem tela: serve pro jogo e pra simulacao. */
 let W=16,H=16;const dim=n=>{W=H=n};
 const HAND_MAX=8,MANA_MAX=8,BASE_STEPS=3,FALL=12,DECK_SIZE=30;
@@ -609,8 +609,16 @@ function push(s,u,dx,dy,n,ev,src,drop){if(u.hp<=0||(!dx&&!dy))return;if(u.firm){
   if(o||s.pil[K(x,y)]){ev.push({t:'push',id:u.id,to:[u.x,u.y],hit:[dx,dy]});const v=3*Math.min(3,n-i);hurt(s,u,v+sm,ev,'batida');if(o)hurt(s,o,v+(src&&o.team!==src.team?sm:0),ev,'batida');return}
   u.x=x;u.y=y;if(s.haz[K(x,y)]||s.obj[K(x,y)]){ev.push({t:'push',id:u.id,to:[x,y]});if(enter(s,u,ev))return}}
  ev.push({t:'push',id:u.id,to:[u.x,u.y]})}
-function los(s,a,b){let x=a.x,y=a.y;const dx=b.x-a.x,dy=b.y-a.y,n=Math.max(Math.abs(dx),Math.abs(dy))*2;
- for(let i=1;i<n;i++){const px=Math.round(x+dx*i/n),py=Math.round(y+dy*i/n);if((px!==b.x||py!==b.y)&&(px!==x||py!==y)&&s.pil[K(px,py)])return false}return true}
+/* linha de visao: reta do centro de uma casa ao centro da outra. Se a reta entra pra valer numa parede, pedra ou arvore, tapou.
+   Raspar de leve na quina nao tapa; passar no vao entre duas encostadas pela quina, tapa. Vale igual pros dois lados */
+const VIS=new Map();
+function reta(dx,dy){const key=dx*64+dy;let r=VIS.get(key);if(r)return r;r={c:[],q:[]};const L=Math.hypot(dx,dy),lo=(a,b)=>[Math.min(a,b),Math.max(a,b)],[x0,x1]=lo(0,dx),[y0,y1]=lo(0,dy);
+ for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){if(!i&&!j||i===dx&&j===dy)continue;let t0=0,t1=1;for(const[d,c]of[[dx,i],[dy,j]]){if(!d){if(Math.abs(c)>=.5)t1=-1;continue}const[a,b]=lo((c-.5)/d,(c+.5)/d);t0=Math.max(t0,a);t1=Math.min(t1,b)}if(t1-t0>1e-6)r.c.push([i,j,(t1-t0)*L])}
+ if(dx&&dy)for(let i=x0;i<x1;i++)for(let j=y0;j<y1;j++)if(Math.abs((i+.5)*dy-(j+.5)*dx)<1e-9)r.q.push(dx*dy>0?[i+1,j,i,j+1]:[i,j,i+1,j+1]);
+ VIS.set(key,r);return r}
+function los(s,a,b){const r=reta(b.x-a.x,b.y-a.y);let n=0;for(const[i,j,l]of r.c)if(s.pil[K(a.x+i,a.y+j)]&&(n+=l)>.5)return false;for(const[i,j,k,l]of r.q)if(s.pil[K(a.x+i,a.y+j)]&&s.pil[K(a.x+k,a.y+l)])return false;return true}
+/* a parede que esta tapando, pra mostrar na tela */
+function tapa(s,a,b){const o=[];const r=reta(b.x-a.x,b.y-a.y);for(const[i,j,l]of r.c)if(s.pil[K(a.x+i,a.y+j)])o.push([a.x+i,a.y+j,l]);for(const[i,j,k,l]of r.q)if(s.pil[K(a.x+i,a.y+j)]&&s.pil[K(a.x+k,a.y+l)])o.push([a.x+i,a.y+j,1],[a.x+k,a.y+l,1]);return o}
 
 function reach(s,u,steps=u.steps){const k0=K(u.x,u.y),best={[k0]:{d:0,z:0,x:u.x,y:u.y}};let cur=[best[k0]];const cold=u.trail&&u.p;
  for(let d=1;d<=steps;d++){const nx={};for(const p of cur){if(p.trap)continue;for(const[a,b]of DIR){const x=p.x+a,y=p.y+b,k=K(x,y);if(!free(s,x,y))continue;if(best[k]&&best[k].d<d)continue;
@@ -634,9 +642,9 @@ function targets(s,u,id){const c=CARDS[id],o=[];if(id==='detonar'&&!Object.value
   if(c.tg==='hook'||c.tg==='gust'){if(e){if((i>1||c.tg==='gust')&&e.team!==u.team)o.push({x,y});break}continue}
   if(!ground(s,x,y))break;if(e){if(e.team!==u.team)o.push({x,y});break}if(i<=c.r)o.push({x,y})}
  return o}
-function area(s,u,id,x,y){const c=CARDS[id];if(c.fx&&c.a){if(c.a==='volta')return around(u.x,u.y);if(c.a==='cruz')return[[x,y],...DIR.map(([a,b])=>[x+a,y+b])].filter(p=>inside(...p));if(c.a==='quad')return[[x,y],...around(x,y)];if(c.a==='tres')return wall(u,x,y).filter(p=>ground(s,...p));if(c.a==='perto'){const o=[];for(let a=-3;a<4;a++)for(let b=-3;b<4;b++)if((a||b)&&Math.abs(a)+Math.abs(b)<4&&ground(s,u.x+a,u.y+b))o.push([u.x+a,u.y+b]);return o}}if(id==='bola')return[[x,y],...DIR.map(([a,b])=>[x+a,y+b])].filter(p=>inside(...p));
+function area(s,u,id,x,y){const c=CARDS[id];if(c.fx&&c.a){if(c.a==='volta')return around(u.x,u.y);if(c.a==='cruz')return[[x,y],...DIR.map(([a,b])=>[x+a,y+b])].filter(p=>inside(...p));if(c.a==='quad')return[[x,y],...around(x,y)];if(c.a==='tres')return wall(u,x,y).filter(p=>ground(s,...p));if(c.a==='perto'){const o=[];for(let a=-3;a<4;a++)for(let b=-3;b<4;b++)if((a||b)&&Math.abs(a)+Math.abs(b)<4&&ground(s,u.x+a,u.y+b)&&los(s,u,{x:u.x+a,y:u.y+b}))o.push([u.x+a,u.y+b]);return o}}if(id==='bola')return[[x,y],...DIR.map(([a,b])=>[x+a,y+b])].filter(p=>inside(...p));
  if(id==='meteoro'||id==='runa')return[[x,y],...around(x,y)];if(id==='giro')return around(u.x,u.y);if(id==='esmaga')return around(x,y);if(id==='parede')return wall(u,x,y).filter(p=>ground(s,...p));
- if(id==='terremoto'||id==='redemoinho'){const o=[];for(let a=-3;a<4;a++)for(let b=-3;b<4;b++)if((a||b)&&Math.abs(a)+Math.abs(b)<4&&ground(s,u.x+a,u.y+b))o.push([u.x+a,u.y+b]);return o}
+ if(id==='terremoto'||id==='redemoinho'){const o=[];for(let a=-3;a<4;a++)for(let b=-3;b<4;b++)if((a||b)&&Math.abs(a)+Math.abs(b)<4&&ground(s,u.x+a,u.y+b)&&los(s,u,{x:u.x+a,y:u.y+b}))o.push([u.x+a,u.y+b]);return o}
  if(c.tg==='beam'){const dx=Math.sign(x-u.x),dy=Math.sign(y-u.y),o=[];for(let i=1;i<=c.r;i++){const a=u.x+dx*i,b=u.y+dy*i;if(!inside(a,b)||s.pil[K(a,b)])break;o.push([a,b])}return o}
  return[[x,y]]}
 const away=(u,o)=>{const ax=o.x-u.x,ay=o.y-u.y;return Math.abs(ax)>=Math.abs(ay)?[Math.sign(ax),0]:[0,Math.sign(ay)]};
@@ -737,7 +745,7 @@ function draw(s,u,n,ev,extra){for(let i=0;i<n;i++){
   const c=u.deck.pop();if(u.hand.length>=HAND_MAX){u.grave.push(c);ev.push({t:'burn',id:u.id,card:c});continue}u.hand.push(c);ev.push({t:'draw',id:u.id,card:c})}}
 function startTurn(s,uid,ev=[]){const u=byId(s,uid);s.act=uid;u.turn++;u.maxMana=Math.min(MANA_MAX,u.turn+RULE.m0-1);u.mana=Math.max(0,u.maxMana-u.drain)+(has(u,'maestria')?1:0)+(u.turn===1&&s.first&&s.first!==uid?RULE.moeda:0);
  u.shield=(has(u,'firme')?Math.floor(u.shield/2):0)+(has(u,'couraca')?6:0)+(u.pw.esc||0);u.rooted=u.root;u.steps=u.root?0:Math.max(0,CLASSES[u.cl].st+(has(u,'leve')?2:0)-u.slow);u.slow=0;u.drain=0;u.ready=u.charge;u.charge=0;u.firm=0;u.sx=u.x;u.sy=u.y;u.root=0;u.trail=0;u.atks=u.disarm?0:1+(has(u,'estilhaco')||has(u,'rapido')?1:0)+(u.pw.atks||0);u.disarm=0;u.andou=0;u.luz=0;u.open=0;u.war=0;u.thorn=0;u.cards=0;u.fogo=0;
- u.far=!u.root&&!alive(s).some(e=>e.team===1-u.team&&dist(u,e)<=6);if(u.far)u.steps*=2;u.st0=u.steps;
+ u.far=CLASSES[u.cl].ab.r===1&&!u.root&&!alive(s).some(e=>e.team===1-u.team&&dist(u,e)<=6);if(u.far)u.steps*=2;u.st0=u.steps;
  ev.push({t:'turn',id:uid});gain(s,u,1,ev);
  if(u.team===0){s.round=u.turn;for(const k in s.pil)if(s.pil[k]<99&&--s.pil[k]<=0){delete s.pil[k];ev.push({t:'unpillar',x:k%W,y:k/W|0})}
   for(const k in s.haz)if(s.haz[k].t==='fire'&&--s.haz[k].d<=0)delete s.haz[k]}
@@ -1096,8 +1104,9 @@ function frase(f,c){const[o,n,b,x,y]=f,on=ONDE[c.a]||'';switch(o){
  case'if':{const a=b.map(q=>frase(q,c)).join(' ');if(!x)return`Se ${COND[n]}: ${a[0].toLowerCase()+a.slice(1)}`;const z=x.map(q=>frase(q,c)).join(' ');if(b[0][0]===x[0][0]){const r=b.slice(1).map(q=>frase(q,c)).join(' ');return`${z} Se ${COND[n]}, ${b[0][1]}.${r?' '+r:''}`}return`${z} Se ${COND[n]}: ${a[0].toLowerCase()+a.slice(1)}`}}
  return'?'}
 for(const id in CARDS){const c=CARDS[id];if(c.fx){let l=c.fx;if(l.length>1&&l.every(f=>f[0]==='pw'||f[0]==='edge'))c.d=l.map(f=>frase(f,c)).join(' ');else c.d=l.map(f=>frase(f,c)).join(' ')}}
+for(const id in CARDS)if(CARDS[id].tg==='sky')CARDS[id].d+=' Vem de cima.';
 /* palavras das cartas, pra explicar no montador */
-const PALAVRAS=[['Ignora escudo','O dano passa direto pela defesa e tira vida.'],['cura só metade','Até o fim do próximo turno do alvo, toda cura nele vale metade.'],['Quebra os Poderes','Tira do alvo todos os Poderes, bônus de ataque básico e cajado que já estavam valendo.'],['Veneno','O alvo perde essa vida no começo dos próximos 3 turnos dele. Soma.'],['Sangramento','O alvo perde essa vida a cada casa que andar, até o fim do próximo turno dele.'],['Na Mira','O próximo tiro nesse alvo dá +3. Na Mira 2 vale pra dois tiros.'],['Fé','Só do Clérigo. Toda carta que cura dá 1. Umas cartas gastam, outras só olham quanto você tem.'],['Desarma','O alvo fica sem ataque básico no próximo turno.'],['Prende','O alvo não anda no próximo turno.'],['Escudo','Segura dano até o seu próximo turno.'],['Poder','Fica valendo até o fim da luta.'],['Raridade','Comum, Rara e Épica: até 2 de cada no baralho. Lendária: só 1.']];
+const PALAVRAS=[['Vem de cima','Não precisa de linha de visão: parede, pedra e árvore não protegem.'],['Ignora escudo','O dano passa direto pela defesa e tira vida.'],['cura só metade','Até o fim do próximo turno do alvo, toda cura nele vale metade.'],['Quebra os Poderes','Tira do alvo todos os Poderes, bônus de ataque básico e cajado que já estavam valendo.'],['Veneno','O alvo perde essa vida no começo dos próximos 3 turnos dele. Soma.'],['Sangramento','O alvo perde essa vida a cada casa que andar, até o fim do próximo turno dele.'],['Na Mira','O próximo tiro nesse alvo dá +3. Na Mira 2 vale pra dois tiros.'],['Fé','Só do Clérigo. Toda carta que cura dá 1. Umas cartas gastam, outras só olham quanto você tem.'],['Desarma','O alvo fica sem ataque básico no próximo turno.'],['Prende','O alvo não anda no próximo turno.'],['Escudo','Segura dano até o seu próximo turno.'],['Poder','Fica valendo até o fim da luta.'],['Raridade','Comum, Rara e Épica: até 2 de cada no baralho. Lendária: só 1.']];
 
 /* ================= efeitos ================= */
 const poe=(u,id,n,ev)=>{for(let i=0;i<n;i++)if(u.hand.length<HAND_MAX){u.hand.push(id);ev.push({t:'draw',id:u.id,card:id})}};
@@ -1168,21 +1177,23 @@ function efeito(s,u,c,id,x,y,ev,l,k){c.id=id;
 let acaso=Math.random;const usaAcaso=f=>{acaso=f};
 const embaralha=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(acaso()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function imagina(s,id){const c=clone(s);c.seed=acaso()*4294967296|0;for(const u of c.units){if(!u.deck)continue;if(u.id===id)embaralha(u.deck);else{const n=u.hand.length,t=embaralha([...u.hand,...u.deck]);u.hand=t.slice(0,n);u.deck=t.slice(n)}}return c}
-function ideias(s,id){const u=byId(s,id),L=[],seen={},foes=alive(s).filter(e=>e.team!==u.team);
+function ideias(s,id,ab=1){const u=byId(s,id),L=[],seen={},foes=alive(s).filter(e=>e.team!==u.team);
  u.hand.forEach((c,i)=>{if(seen[c]||cost(u,c)>u.mana)return;seen[c]=1;let t=targets(s,u,c);if(t.length>9){t=t.map(p=>[p,Math.min(...foes.map(f=>dist(f,p)))+acaso()*.3]).sort((a,b)=>a[1]-b[1]);t=[...t.slice(0,6),...t.slice(-3)].map(x=>x[0])}for(const p of t)L.push({a:'card',i,c,x:p.x,y:p.y})});
  if(u.atks>0)for(const e of abTargets(s,u))L.push({a:'ab',x:e.x,y:e.y});
  const r=Object.values(reach(s,u)).filter(p=>p.z<4&&(p.x!==u.x||p.y!==u.y)),f=foes.find(e=>e.main)||foes[0];
  if(r.length&&f){r.forEach(p=>p.q=dist(p,f));r.sort((a,b)=>a.q-b.q);const pick=new Set([r[0],r[r.length-1],r[r.length-2],r[r.length>>1],r[r.length>>2],r[Math.floor(r.length*acaso())]]);
+  /* parede no caminho: a casa mais perto de onde da pra ver o rival */
+  if(ab&&!los(s,u,f)){const v=r.filter(p=>p.q>1&&p.q<=7&&los(s,p,f)).sort((a,b)=>a.d-b.d);pick.add(v[0]);pick.add(v[v.length>>1])}
   /* cristal, bau, vida e estrela que da pra pegar agora */
   for(const p of r){const q=s.obj[K(p.x,p.y)];if(q&&!q.cd&&q.t!=='portal')pick.add(p)}
   for(const p of pick)if(p)L.push({a:'walk',x:p.x,y:p.y})}
  return L}
 function*resposta(s,id,max){startTurn(s,id);for(let i=0;i<max&&!s.over;i++){const u=byId(s,id);while(!s.over&&canLevel(u))choose(s,id,options(u)[passivaBoa(u,options(u))]);yield;const a=botStep(s,id);if(!a)break;for(const x of a)if(!s.over)act(s,id,x)}if(!s.over)fimTurno(s,id)}
 /* devolve a lista de jogadas do plano escolhido (vazia = nao vale fazer mais nada) */
-function*pensa(s0,id,{larg=6,top=5,am=2,volta=0,limite=0}={}){const t0=Date.now(),tarde=f=>limite&&Date.now()-t0>limite*f;
+function*pensa(s0,id,{larg=6,top=5,am=2,volta=0,limite=0,abrigo=1}={}){const t0=Date.now(),tarde=f=>limite&&Date.now()-t0>limite*f;
  const s=imagina(s0,id),v0=score(s,id);let F=[{s,v:v0,p:[]}];const T=[{s,v:v0,p:[]}];
  for(let d=0;d<8&&F.length&&!tarde(.5);d++){const N=[];
-  for(const n of F)for(const a of ideias(n.s,id)){const c=clone(n.s);act(c,id,a);const u=byId(c,id),p=[...n.p,a];yield;
+  for(const n of F)for(const a of ideias(n.s,id,abrigo)){const c=clone(n.s);act(c,id,a);const u=byId(c,id),p=[...n.p,a];yield;
    if(c.over)N.push({s:c,v:score(c,id),p});else if(canLevel(u))N.push({s:c,v:score(c,id)+3,p,lv:1});else N.push({s:c,v:score(c,id),p})}
   N.sort((a,b)=>b.v-a.v);if(N[0]&&N[0].s.over&&N[0].v>100)return N[0].p;
   const vis=new Set,G=[];for(const n of N){const u=byId(n.s,id),k=u.x+','+u.y+','+u.mana+','+u.hand.length+','+u.hp+','+u.shield+','+n.s.units.map(q=>q.hp).join();if(vis.has(k))continue;vis.add(k);G.push(n);if(G.length>=larg)break}
@@ -1191,7 +1202,8 @@ function*pensa(s0,id,{larg=6,top=5,am=2,volta=0,limite=0}={}){const t0=Date.now(
  /* pra cada plano bom: ficar onde esta ou correr pra longe com os passos que sobram */
  for(const n of T.slice(0,top)){C.push(n);if(n.s.over||n.lv)continue;const u=byId(n.s,id),f=n.s.units.find(e=>e.main&&e.team!==u.team);if(!f)continue;
   const r=Object.values(reach(n.s,u)).filter(p=>p.z<4&&(p.x!==u.x||p.y!==u.y)).sort((a,b)=>dist(b,f)-dist(a,f));
-  for(const p of[r[0],r[1]])if(p&&dist(p,f)>dist(u,f)){const c=clone(n.s),a={a:'walk',x:p.x,y:p.y};act(c,id,a);C.push({s:c,p:[...n.p,a],v:score(c,id)})}}
+  const es=abrigo&&los(n.s,u,f)?r.filter(p=>!los(n.s,p,f)):[],eb=es[es.length-1],ec=es[0];/* atras da parede: a mais perto e a mais longe */
+  for(const p of new Set([r[0],r[1],eb,ec]))if(p&&(dist(p,f)>dist(u,f)||p===eb||p===ec)){const c=clone(n.s),a={a:'walk',x:p.x,y:p.y};act(c,id,a);C.push({s:c,p:[...n.p,a],v:score(c,id)})}}
  /* mesma sorte pra todos os planos, senao ganha quem teve o sorteio melhor */
  let b=null;const soma=C.map(()=>0),nn=C.map(()=>0);
  for(let k=0;k<am;k++){if(k&&tarde(1))break;const sem=acaso()*1e9|0;for(let i=0;i<C.length;i++){const n=C[i];if(n.s.over){soma[i]+=score(n.s,id);nn[i]++;continue}
@@ -1223,13 +1235,15 @@ const PACOTE={n:5,ouro:100,dia:10,ch:{c:72,r:22,e:5,l:1},ult:{c:0,r:80,e:16,l:4}
 /* carta que passou do limite vira ouro */
 const VIRA={c:5,r:10,e:25,l:100};
 /* ouro por luta: [ganhou, perdeu] */
-const PREMIO={duelo:[50,20],pvp:[60,30],rei:[30,10]};
+const PREMIO={duelo:[100,40],pvp:[120,50],rei:[50,15]};
+/* um tipo de pacotinho por conjunto. Expansao nova = mais uma linha aqui e `ed:2` nas cartas dela */
+const EDICOES=[{id:1,n:'Primeira Coleção',pic:'t'}];
 const PRESENTE={ouro:100,dia:20,pac:3};
 function colNova(){const tem={};for(const c in INICIAL)for(const i in INICIAL[c])tem[i]=Math.max(tem[i]||0,INICIAL[c][i]);return{v:1,tem,...PRESENTE,ab:0,pe:0,pl:0,nova:{}}}
 function sorteiaRar(ch,min,r=Math.random){const l=['c','r','e','l'],p=l.indexOf(min),f=l.filter((q,i)=>i>=p&&ch[q]>0);let t=f.reduce((a,q)=>a+ch[q],0)*r();for(const q of f)if((t-=ch[q])<0)return q;return f[f.length-1]}
-const doPacote=cl=>Object.keys(CARDS).filter(i=>!CARDS[i].tok&&(!cl||CARDS[i].cl===cl||CARDS[i].cl==='n'));
-/* abre um pacotinho: mexe na colecao e devolve o que veio. cl vazio = todas as classes */
-function abrePacote(col,cl,r=Math.random){const l=doPacote(cl),v=[];let e=0,g=0;
+const doPacote=ed=>Object.keys(CARDS).filter(i=>!CARDS[i].tok&&(CARDS[i].ed||1)===(ed||1));
+/* abre um pacotinho: mexe na colecao e devolve o que veio */
+function abrePacote(col,ed,r=Math.random){const l=doPacote(ed),v=[];let e=0,g=0;
  for(let k=0;k<PACOTE.n;k++){const u=k===PACOTE.n-1;let min=u?'r':'c';if(u&&!g&&col.pl>=PACOTE.gL-1)min='l';else if(u&&!e&&!g&&col.pe>=PACOTE.gE-1)min='e';const q=sorteiaRar(u?PACOTE.ult:PACOTE.ch,min,r),m=l.filter(i=>CARDS[i].rar===q),id=m[Math.floor(r()*m.length)];if(q==='e')e=1;if(q==='l')g=1;
   const n=col.tem[id]||0,cheio=n>=maxCopies(id);if(cheio)col.ouro+=VIRA[q];else{col.tem[id]=n+1;if(!n)col.nova[id]=1}v.push({id,rar:q,nova:!n,n:cheio?n:n+1,ouro:cheio?VIRA[q]:0})}
  col.pe=e||g?0:col.pe+1;col.pl=g?0:col.pl+1;col.ab++;for(let i=v.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[v[i],v[j]]=[v[j],v[i]]}return v}
@@ -1332,14 +1346,19 @@ function render(sc,S,ov,t){const g=sc.g,c=sc.cam,e=calm?1:.14;if(sc.rt!=null){co
  g.setTransform(n,0,0,n,Math.round(sc.cx*sc.dpr-(c.x-sx)*n),Math.round(sc.cy*sc.dpr-(c.y-sy)*n));
  g.drawImage(isl,-ix()/2,-iy()/2,ilw()/2,ilh()/2);
  const list0=[];const tile=(x,y,f,ed,a=1)=>{const[X,Y]=iso(x,y);g.globalAlpha=a;if(RT.f){g.fillStyle=f;poly(g,X,Y,AX,1);g.fill();if(ed){g.strokeStyle=ed;g.lineWidth=1.4;poly(g,X,Y,AX,.93);g.stroke()}}else g.drawImage(dia(f,ed||''),X-16,Y-8,32,16);g.globalAlpha=1},pulse=.5+.12*Math.sin(t/260);
- if(ov){for(const[x,y]of ov.lane||[])tile(x,y,'#e04a3f','#8f2430',pulse);for(const[x,y]of ov.walk||[])tile(x,y,'#3f8cff','#d6ecff',.5);for(const p of ov.atk||[])tile(p.x,p.y,'#ff5a4a','#ffd0c4',pulse);for(const p of ov.tgt||[])tile(p.x,p.y,'#ffd34d','#fff3c4',pulse+.12);for(const[x,y]of ov.hit||[])tile(x,y,'#ff5a4a','#ffd0c4',.78);if(ov.cur)tile(ov.cur[0],ov.cur[1],'#ffffff','#ffffff',.45);if(sc.mark)tile(sc.mark[0],sc.mark[1],'#ff5a4a','#ffd0c4',.75)}
+ if(ov){for(const[x,y]of ov.vis||[])tile(x,y,'#bfe0ff','#ffffff',.26);for(const[x,y]of ov.nv||[])tile(x,y,'#1d1030','#1d1030',.5);for(const[x,y]of ov.lane||[])tile(x,y,'#e04a3f','#8f2430',pulse);for(const[x,y]of ov.walk||[])tile(x,y,'#3f8cff','#d6ecff',.5);for(const p of ov.atk||[])tile(p.x,p.y,'#ff5a4a','#ffd0c4',pulse);for(const p of ov.tgt||[])tile(p.x,p.y,'#ffd34d','#fff3c4',pulse+.12);for(const[x,y]of ov.hit||[])tile(x,y,'#ff5a4a','#ffd0c4',.78);if(ov.cur)tile(ov.cur[0],ov.cur[1],'#ffffff','#ffffff',.45);if(sc.mark)tile(sc.mark[0],sc.mark[1],'#ff5a4a','#ffd0c4',.75)}
+ if(ov&&ov.veda){/* risco ate a parede que tapa, com um X nela */const[A,B,P]=ov.veda,[a,b]=iso(...A),[c2,d2]=iso(...B),p0=P.length?P.reduce((m,q)=>Math.hypot(q[0]-A[0],q[1]-A[1])<Math.hypot(m[0]-A[0],m[1]-A[1])?q:m):B,f=Math.min(1,Math.hypot(p0[0]-A[0],p0[1]-A[1])/Math.hypot(B[0]-A[0],B[1]-A[1])),[px,py]=iso(p0[0],p0[1]),n=Math.max(4,Math.hypot(c2-a,d2-b)*f/6|0);
+  list0.push(()=>{for(let i=1;i<=n;i++){const p=f*i/n,x=a+(c2-a)*p,y=b+(d2-b)*p-13;g.fillStyle=C.k;g.fillRect(x-2,y-2,4,4);g.fillStyle='#ff5a4a';g.fillRect(x-1.2,y-1.2,2.4,2.4)}const x=px,y=py-22;for(const[k,w]of[[C.k,5],['#ff5a4a',2.6]]){g.strokeStyle=k;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x-6,y-6);g.lineTo(x+6,y+6);g.moveTo(x+6,y-6);g.lineTo(x-6,y+6);g.stroke()}rot.push([x,y-9,'Sem visão','#ffb0a0',9])})}
+ if(ov&&ov.abrigo){const[x,y]=iso(...ov.abrigo);list0.push(()=>rot.push([x,y-9,'Aqui ele não te vê','#a9f0b8',8.5]))}
  if(ov&&ov.seta){const[a,b]=iso(...ov.seta[0]),[c2,d2]=iso(...ov.seta[1]),n=Math.max(5,Math.hypot(c2-a,d2-b)/7|0),q=calm?0:t/420%1;list0.push(()=>{for(let i=0;i<n;i++){const p=(i+q)/n,x=a+(c2-a)*p,y=b+(d2-b)*p-16-Math.sin(p*Math.PI)*14;g.fillStyle=C.k;g.fillRect(x-2,y-2,4,4);g.fillStyle='#ffd34d';g.fillRect(x-1.2,y-1.2,2.4,2.4)}})}
  for(const q of S.runes||[]){const a=.5+.16*Math.sin(t/200),cc=q.own===EU?['#ff9a3d','#ffe0a0']:['#d23b7a','#ffc0da'];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(ground(S,q.x+i,q.y+j))tile(q.x+i,q.y+j,cc[0],cc[1],i||j?a:a+.25)}
  const obj=(i,X,Y,a=1,s=1)=>{const b=BB['o'+i];g.globalAlpha=a;g.drawImage(IMG.objetos,(i%4)*64,(i/4|0)*64,64,64,X-16*s,Y-b[3]/2*s,32*s,32*s);g.globalAlpha=1};
  const occ=[];for(const id in sc.u){const u=sc.u[id];if(S.vila?u.main:u.type!=='barril')occ.push(iso(u.x,u.y))}
  const hid=(x,y,d)=>{const[X,Y]=iso(x,y);return occ.some(([a,b])=>Math.abs(X-a)<18&&Y-b>6&&Y-b<16*d+2)};
  const list=[],M=mapOf(sc.map);
- for(const k in S.pil){const x=k%W,y=k/W|0,v=S.pil[k],q=v>=100?SOL[M.o[y][x]]?.(x,y)||['b',8]:['b',8];list.push([dep(x,y)+.06,()=>{const[X,Yc]=iso(x,y),Y=Yc-8,a=hid(x,y,q[0]==='a'?3:1)?.5:1;
+ /* parede transparente (tem alguem atras) ganha contorno, pra continuar parecendo parede */
+ const contorno=(X,Y,h)=>list0.push(()=>{const c=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[X+i*AX[0]+j*AX[2],Y+i*AX[1]+j*AX[3]]),lado=[...c].sort((a,b)=>a[0]-b[0]),fr=[...c].sort((a,b)=>b[1]-a[1])[0],p=new Path2D;c.forEach(([a,b],i)=>i?p.lineTo(a,b-h):p.moveTo(a,b-h));p.closePath();if(h){const e=lado[0],d=lado[3];for(const q of[e,fr,d]){p.moveTo(q[0],q[1]-h);p.lineTo(q[0],q[1])}p.moveTo(e[0],e[1]);p.lineTo(fr[0],fr[1]);p.lineTo(d[0],d[1])}g.lineJoin='round';for(const[k,w,al]of[['#1d1030',2,.6],['#fff3c4',.8,.75]]){g.globalAlpha=al;g.strokeStyle=k;g.lineWidth=w;g.stroke(p)}g.globalAlpha=1});
+ for(const k in S.pil){const x=k%W,y=k/W|0,v=S.pil[k],q=v>=100?SOL[M.o[y][x]]?.(x,y)||['b',8]:['b',8];list.push([dep(x,y)+.06,()=>{const[X,Yc]=iso(x,y),Y=Yc-8,a=hid(x,y,q[0]==='a'?3:1)?.56:1;if(a<1)contorno(X,Yc,q[0]==='b'?14.5:0);
    if(q[0]==='b'&&RT.f&&q[1]!==8&&q[1]!==14){g.globalAlpha=v===1?a*.6:a;const F=faces('blocos',q[1],1,29),h=14.5,ox=X-(AX[0]+AX[2])/2,oy=Yc-h-(AX[1]+AX[3])/2;quad(g,F.l,ox+AX[2],oy+AX[3],AX[0],AX[1],0,h);quad(g,F.r,ox+AX[0]+AX[2],oy+AX[1]+AX[3],-AX[2],-AX[3],0,h);quad(g,F.t,ox,oy,AX[0],AX[1],AX[2],AX[3]);g.globalAlpha=1}
    else if(q[0]==='b'){g.globalAlpha=v===1?a*.6:a;g.drawImage(IMG.blocos,(q[1]%4)*64,(q[1]/4|0)*64,64,64,X-16,Y-15,32,32);g.globalAlpha=1}
    else{g.globalAlpha=.22;g.fillStyle=C.k;g.beginPath();g.ellipse(X,Y+9,12,6,0,0,7);g.fill();if(q[0]==='o')obj(q[1],X,Y+15,a);else{const b=BB['a'+q[1]];g.globalAlpha=a;g.drawImage(IMG.alto,q[1]*128,0,128,128,X-32,Y+(q[1]>1?15.5:12)-b[3]/2,64,64);g.globalAlpha=1}}}])}
@@ -1503,12 +1522,21 @@ function hud(){const h=me(),f=riv();
  const ab=CLASSES[h.cl].ab;const alvo=h.atks>0?abTargets(S,h):[];$('hab').innerHTML=acao(ABI[h.cl],'Atacar',Math.max(1,h.atks,1+(has(h,'estilhaco')||has(h,'rapido')?1:0)+(h.pw.atks||0)),h.atks,h.atks?`${abDmg(h)} de dano`:'Usado');$('hab').title=`${ab.n}: de graça, dá 1 de experiência quando acerta`;$('hab').disabled=!myTurn()||!alvo.length;$('hab').classList.toggle('brilha',myTurn()&&alvo.length>0&&sel!=='ab');$('hab').setAttribute('aria-pressed',sel==='ab');$('volta').disabled=!myTurn()||!undo.length;$('fim').disabled=!myTurn();
  const old=[...seen];$('hand').innerHTML=h.hand.map((id,i)=>{const c=CARDS[id],ok=myTurn()&&cost(h,id)<=h.mana&&targets(S,h,id).length,j=old.indexOf(id);if(j>=0)old.splice(j,1);return`<button class="${cardCls(id)}${ok?'':' off'}${sel===i?' sel':''}${j<0?' novo':''}" style="--c:${kc(id)}" data-i="${i}" title="${c.d}" aria-label="${c.n}, custa ${cost(h,id)}. ${c.d}" aria-pressed="${sel===i}">${cardHTML(id,true,h)}</button>`}).join('');seen=[...h.hand];
  let d='';if(S.over||busy)d=duel()&&busy&&!S.over&&S.turnOf===3-EU?NET?`Vez de ${riv().name}`:'Vez do rival':'';else if(sel==='ab')d='Ataque básico: escolha o alvo.';
- else if(sel>=0){const id=h.hand[sel],c=CARDS[id],t=targets(S,h,id);d=(innerWidth<761&&!leva?`${c.n}: ${c.d} `:'')+(cost(h,id)>h.mana?'Falta mana.':!t.length?'Ninguém ao alcance agora.':leva?c.tg==='self'?'Solte no mapa pra usar.':'Solte perto do alvo que ela gruda nele.':c.tg==='self'?'Arraste pro mapa ou dê dois cliques pra usar.':hover&&t.some(p=>p.x===hover[0]&&p.y===hover[1])&&touch?'Toque de novo na casa pra confirmar.':'Arraste até o alvo ou toque na casa amarela.')}
+ else if(sel>=0){const id=h.hand[sel],c=CARDS[id],t=targets(S,h,id);d=(innerWidth<761&&!leva?`${c.n}: ${c.d} `:'')+(cost(h,id)>h.mana?'Falta mana.':tapado(h,id,h)&&!t.some(p=>at(S,p.x,p.y)?.main)?'Tem parede no caminho: sem visão daqui.':!t.length?'Ninguém ao alcance agora.':leva?c.tg==='self'?'Solte no mapa pra usar.':'Solte perto do alvo que ela gruda nele.':c.tg==='self'?'Arraste pro mapa ou dê dois cliques pra usar.':hover&&t.some(p=>p.x===hover[0]&&p.y===hover[1])&&touch?'Toque de novo na casa pra confirmar.':'Arraste até o alvo ou toque na casa amarela.')}
  else if(alvo.length)d=`Toque no ${alvo.every(e=>e.type==='barril')?'barril':'inimigo'} pra atacar de graça.`;
  else d=h.hand.some(id=>cost(h,id)<=h.mana&&targets(S,h,id).length)||h.steps?h.far?'Caminho livre: você anda o dobro!':'Toque numa casa azul pra andar ou escolha uma carta.':'Nada mais pra fazer: termine o turno.';if(sel===-1&&!busy&&S.round>2&&(h.steps||alvo.length||h.hand.some(id=>cost(h,id)<=h.mana&&targets(S,h,id).length)))d='';$('dica').textContent=d;leque();
  for(const u of S.units){const v=sc.u[u.id];if(v){v.root=u.root;v.stun=u.stun;v.sh=u.shield||0;v.mark=u.mark||'';v.pt=u.pt||0;v.bt=u.bt||0;v.mira=u.mira||0;v.charge=(u.charge||0)+(u.ready||0);v.warn=u.type==='king'&&u.intent.k==='investida'&&!u.stun}}}
+/* linha de visao na tela: casas que a carta alcanca, as tapadas por parede e o risco vermelho parando na parede */
+const COMVISAO=['foe','spot','wall'],soLonge=u=>CLASSES[u.cl].ab.r>1;
+function tapado(de,id,h=me()){/* rival no alcance da carta (ou do ataque basico), mas com parede no caminho */const c=id==='ab'?null:CARDS[id],r=id==='ab'?abR(h):c.r;if(id==='ab'?!soLonge(h):!(COMVISAO.includes(c.tg)||c.a==='perto'||id==='terremoto'||id==='redemoinho'))return null;const R=r||3;return alive(S).find(e=>e.team!==h.team&&e.main&&dist(h,e)<=R&&!los(S,h,e))||null}
+function alcance(o,h){const id=sel==='ab'?'ab':sel>=0?h.hand[sel]:0;
+ if(id){const c=id==='ab'?null:CARDS[id],r=id==='ab'?(soLonge(h)?abR(h):0):COMVISAO.includes(c.tg)?c.r:0;if(r&&(id==='ab'||cost(h,id)<=h.mana)){o.vis=[];o.nv=[];for(let x=Math.max(0,h.x-r);x<=Math.min(W-1,h.x+r);x++)for(let y=Math.max(0,h.y-r);y<=Math.min(H-1,h.y+r);y++){const p={x,y},d=dist(h,p);if(!d||d>r||!ground(S,x,y)||S.pil[K(x,y)])continue;(los(S,h,p)?o.vis:o.nv).push([x,y])}}
+  const e=tapado(h,id,h);if(e)o.veda=[[h.x,h.y],[e.x,e.y],tapa(S,h,e)]}
+ else if(hover){const e=riv();if(!e||e.hp<=0)return;/* mouse no rival tapado, ou na casa pra onde pode andar: la ele te ve? */
+  if(hover[0]===e.x&&hover[1]===e.y&&soLonge(h)&&!los(S,h,e))o.veda=[[h.x,h.y],[e.x,e.y],tapa(S,h,e)];
+  else if(duel()&&reach(S,h)[K(...hover)]&&dist({x:hover[0],y:hover[1]},e)<13&&!los(S,{x:hover[0],y:hover[1]},e))o.abrigo=hover}}
 function overlay(){if(!S||S.over)return null;const o={lane:[]};const k=S.units.find(u=>u.type==='king'&&u.hp>0);if(k&&!k.stun&&!k.root&&k.intent.k==='investida')o.lane=lane(S,k);if(busy)return o;const h=me();
- if(sel==='ab'){o.tgt=abTargets(S,h);if(hover&&o.tgt.some(p=>p.x===hover[0]&&p.y===hover[1])){o.hit=[hover];o.pre=preview('ab',hover)}}
+ alcance(o,h);if(sel==='ab'){o.tgt=abTargets(S,h);if(hover&&o.tgt.some(p=>p.x===hover[0]&&p.y===hover[1])){o.hit=[hover];o.pre=preview('ab',hover)}}
  else if(sel>=0){const id=h.hand[sel];if(cost(h,id)<=h.mana){o.tgt=targets(S,h,id);const c=CARDS[id],a=c.tg==='self'?[h.x,h.y]:hover;if(a&&o.tgt.some(p=>p.x===a[0]&&p.y===a[1])){if(c.tg!=='self'||c.a)o.hit=area(S,h,id,a[0],a[1]);o.pre=preview(sel,a);if(c.tg!=='self')o.seta=[[h.x,h.y],a]}}}
  else{o.walk=Object.values(reach(S,h)).map(p=>[p.x,p.y]);if(h.atks>0){o.atk=abTargets(S,h);if(hover&&o.atk.some(p=>p.x===hover[0]&&p.y===hover[1])){o.hit=[hover];o.pre=preview('ab',hover)}}if(hover&&o.walk.some(p=>p[0]===hover[0]&&p[1]===hover[1]))o.cur=hover}return o}
 let preKey='',preVal=null;function preview(i,a){const key=[i,a,S.units.map(u=>[u.id,u.x,u.y,u.hp,u.shield]),me().grave.length,me().hand.length].join();if(key===preKey)return preVal;preKey=key;const c=clone(S);if(i==='ab')ability(c,EU,a[0],a[1]);else play(c,EU,i,a[0],a[1]);return preVal=S.units.filter(u=>u.hp>0&&u.type!=='barril').map(u=>{const v=byId(c,u.id);return{id:u.id,n:u.hp-v.hp,die:v.hp<=0}}).filter(p=>p.n>0)}
@@ -1600,7 +1628,7 @@ async function levels(){const g=gen;while(!S.over&&(canLevel(me())||me().disc)){
   if(g!==gen)return;{const ev=choose(S,EU,p);manda({a:'lv',p});await run(ev);if(g!==gen)return;anota(ev,EU,{k:'pas',c:p})}sync();hud()}}
 let touch=false;
 function bater(x,y){undo=[];sel=-1;hover=null;stats.ab++;doing(()=>{const ev=ability(S,EU,x,y);manda({a:'ab',x,y});return ev},{k:'ab'})}
-function clickTile(x,y){if(!myTurn())return;const h=me(),on=t=>t.some(p=>p.x===x&&p.y===y),again=()=>{if(!touch||(hover&&hover[0]===x&&hover[1]===y))return true;hover=[x,y];hud();return false};
+function clickTile(x,y){if(!myTurn())return;const h=me();{const e=at(S,x,y);if(e&&e.team!==h.team&&h.atks>0&&sel===-1&&soLonge(h)&&dist(h,e)<=abR(h)&&!los(S,h,e)){hover=[x,y];$('dica').textContent='Tem parede no caminho: sem visão daqui.';beep(160,.12,'square',.05);return}}const on=t=>t.some(p=>p.x===x&&p.y===y),again=()=>{if(!touch||(hover&&hover[0]===x&&hover[1]===y))return true;hover=[x,y];hud();return false};
  if(sel==='ab'){if(on(abTargets(S,h))){if(!again())return;bater(x,y)}else{sel=-1;hover=null;hud()}return}
  if(sel>=0){const id=h.hand[sel];if(cost(h,id)<=h.mana&&on(targets(S,h,id))){if(CARDS[id].tg!=='self'&&!again())return;useCard(sel,x,y)}else{sel=-1;hover=null;hud()}return}
  if(h.atks>0&&on(abTargets(S,h))){if(!again())return;return bater(x,y)}
@@ -2005,8 +2033,8 @@ function comecoOnline(){if(SITE){olhaVersao();setInterval(olhaVersao,60000);docu
  abreEntrada('porta');$('carrega')?.remove();if(!NOME&&!temGoogle()||!perfil.novo&&(r||depois?.volta))passa(1);else if(typeof contaComeca==='function')contaComeca()}
 addEventListener('hashchange',()=>{const c=codDe(location.hash);if(!c||NET||S)return;if(ent){depois={sala:c};if(ent==='porta')desenhaEntrada()}else amigo(c)});
 /* ================= loja de pacotinhos, abertura e coleção na tela ================= */
-const RARC={c:'#9aa3b5',r:'#4a9bff',e:'#c15cf0',l:'#ffb52e'},CLP=[['g','Guerreiro'],['m','Mago'],['a','Arqueiro'],['c','Clérigo'],['','Todas']];
-let lojaCl=null;
+const RARC={c:'#9aa3b5',r:'#4a9bff',e:'#c15cf0',l:'#ffb52e'};
+let lojaEd=1;const edi=()=>EDICOES.find(e=>e.id===lojaEd)||EDICOES[0];
 const grana=(k,n)=>`<span class="gr" title="${k==='ouro'?'Ouro':'Diamante'}"><img src="${LJ[k]}" alt="${k==='ouro'?'Ouro':'Diamante'}"><b>${n}</b></span>`;
 const carteira=()=>grana('ouro',col.ouro)+grana('dia',col.dia);
 /* saldo na vila, na loja e no montador, sempre igual */
@@ -2014,20 +2042,20 @@ function vgrana(){document.querySelectorAll('[data-grana]').forEach(e=>{e.hidden
 /* ouro da luta: aparece na tela de resultado. Perder logo de cara nao rende */
 function premia(t,w){if(LIVRE||!S||S.pago)return'';S.pago=1;const n=PREMIO[t][w?0:1];if(!w&&S.round<4)return'<p class="ganho">Luta curta demais: desta vez não rendeu ouro.</p>';col.ouro+=n;guardaCol();vgrana();const f=PACOTE.ouro-col.ouro;return`<p class="ganho"><img src="${LJ.ouro}" alt="">+${n} de ouro<small>${f>0?`Faltam ${f} pro próximo pacotinho.`:'Já dá pra comprar um pacotinho!'}</small></p>`}
 const pct=n=>String(n).replace('.',',')+'%';
-function loja(){if(LIVRE)return;if(lojaCl===null)lojaCl=cfg.cl;const l=$('loja');l.classList.add('on');desenhaLoja();l.scrollTop=0}
-function desenhaLoja(){const n=col.pac,c=lojaCl,nome=c?CLASSES[c].n:'',lista=doPacote(c),tem=lista.filter(i=>col.tem[i]).length;
- $('lojaC').innerHTML=`<div class="lvit"><button id="lPac" aria-label="${n?'Abrir pacotinho':'Pacotinho'}"${n?'':' disabled'}><img src="${LJ[c||'t']}" alt="">${n?`<i>x${n}</i>`:''}</button><p>${n?`Você tem <b>${n}</b> ${n>1?'pacotinhos':'pacotinho'} pra abrir.`:'Você não tem pacotinho pra abrir.'}</p><button class="btn grande" id="lAbre"${n?'':' disabled'}>Abrir pacotinho</button></div>
- <div class="linf"><h3>De qual classe?</h3><div class="chips" id="lCl">${CLP.map(([k,t])=>`<button data-v="${k}" aria-pressed="${k===c}">${t}</button>`).join('')}</div><p class="sb">${c?`Vêm 5 cartas do ${nome} e do Conjunto Básico.`:'Vêm 5 cartas de qualquer classe.'} Você já tem ${tem} das ${lista.length}. Dá pra escolher na hora de abrir.</p>
+function loja(){if(LIVRE)return;const l=$('loja');l.classList.add('on');desenhaLoja();l.scrollTop=0}
+function desenhaLoja(){const n=col.pac,E=edi(),lista=doPacote(E.id),tem=lista.filter(i=>col.tem[i]).length;
+ $('lojaC').innerHTML=`<div class="lvit"><button id="lPac" aria-label="${n?'Abrir pacotinho':'Pacotinho'}"${n?'':' disabled'}><img src="${LJ[E.pic]}" alt="">${n?`<i>x${n}</i>`:''}</button><p>${n?`Você tem <b>${n}</b> ${n>1?'pacotinhos':'pacotinho'} pra abrir.`:'Você não tem pacotinho pra abrir.'}</p><button class="btn grande" id="lAbre"${n?'':' disabled'}>Abrir pacotinho</button></div>
+ <div class="linf"><h3>${E.n}</h3>${EDICOES.length>1?`<div class="chips" id="lEd">${EDICOES.map(q=>`<button data-v="${q.id}" aria-pressed="${q===E}">${q.n}</button>`).join('')}</div>`:''}<p class="sb" style="margin-top:0">Vêm 5 cartas de qualquer classe ou do Conjunto Básico. Você já tem <b>${tem}</b> das <b>${lista.length}</b>.</p><div class="lbar"><u style="width:${100*tem/lista.length}%"></u></div>
  <h3>Comprar</h3><div class="lcomp"><button class="btn cOuro" id="lO"${col.ouro<PACOTE.ouro?' disabled':''}><img src="${LJ.ouro}" alt="">${PACOTE.ouro} de ouro</button><button class="btn cDia" id="lD"${col.dia<PACOTE.dia?' disabled':''}><img src="${LJ.dia}" alt="">${PACOTE.dia} diamantes</button></div>
  <p class="sb">${col.ouro<PACOTE.ouro?`Faltam ${PACOTE.ouro-col.ouro} de ouro. `:''}Treino: ${PREMIO.duelo[0]} de ouro se ganhar, ${PREMIO.duelo[1]} se perder. Contra amigo: ${PREMIO.pvp[0]} ou ${PREMIO.pvp[1]}. Rei Rato: ${PREMIO.rei[0]} ou ${PREMIO.rei[1]}.</p>
  <h3>Chance de cada carta</h3><table class="ltab"><tr><th></th><th>4 primeiras</th><th>Última</th><th>Repetida vira</th></tr>${['c','r','e','l'].map(q=>`<tr><td><i style="background:${RARC[q]}"></i>${RARN[q]}</td><td>${pct(PACOTE.ch[q])}</td><td>${PACOTE.ult[q]?pct(PACOTE.ult[q]):'não vem'}</td><td><img src="${LJ.ouro}" alt="ouro">${VIRA[q]}</td></tr>`).join('')}</table>
  <p class="sb">Todo pacotinho tem pelo menos uma rara ou melhor. Épica ou melhor garantida em até <b>${PACOTE.gE-col.pe}</b> ${PACOTE.gE-col.pe>1?'pacotinhos':'pacotinho'}, lendária em até <b>${PACOTE.gL-col.pl}</b>. Carta que passa do limite (2 de cada, 1 se for lendária) vira ouro na hora.</p></div>`;
- vgrana();$('lCl').onclick=e=>{const b=e.target.closest('button');if(b){lojaCl=b.dataset.v;beep(520,.05,'triangle',.05);desenhaLoja();$('lCl').querySelector(`[data-v="${lojaCl}"]`)?.focus({preventScroll:true})}};
+ vgrana();if($('lEd'))$('lEd').onclick=e=>{const b=e.target.closest('button');if(b){lojaEd=+b.dataset.v;desenhaLoja()}};
  const compra=(k,p)=>()=>{if(col[k]<p)return;col[k]-=p;col.pac++;guardaCol();beep(880,.07,'square',.05);setTimeout(()=>beep(1320,.14,'square',.05),70);desenhaLoja();const i=$('lPac');i.classList.add('pula');$('lAbre').focus({preventScroll:true})};
  $('lO').onclick=compra('ouro',PACOTE.ouro);$('lD').onclick=compra('dia',PACOTE.dia);$('lPac').onclick=$('lAbre').onclick=()=>abrir()}
 /* ---------- abrindo: o pacotinho treme, rasga e as 5 cartas caem viradas ---------- */
 let abre=null;
-function abrir(){if(col.pac<1)return;const c=lojaCl;col.pac--;const v=abrePacote(col,c);guardaCol();abre={v,ab:0};const p=$('abre');p.innerHTML=`<div class="raio"></div><button class="pk" aria-label="Rasgar o pacotinho"><span class="t"><img src="${LJ[c||'t']}" alt=""></span><span class="b"><img src="${LJ[c||'t']}" alt=""></span></button><p class="dica">Toque pra rasgar</p>`;p.className='on';const k=p.querySelector('.pk');k.focus({preventScroll:true});
+function abrir(){if(col.pac<1)return;const E=edi();col.pac--;const v=abrePacote(col,E.id);guardaCol();abre={v,ab:0};const p=$('abre');p.innerHTML=`<div class="raio"></div><button class="pk" aria-label="Rasgar o pacotinho"><span class="t"><img src="${LJ[E.pic]}" alt=""></span><span class="b"><img src="${LJ[E.pic]}" alt=""></span></button><p class="dica">Toque pra rasgar</p>`;p.className='on';const k=p.querySelector('.pk');k.focus({preventScroll:true});
  k.onclick=()=>{if(k.classList.contains('vai'))return;k.classList.add('vai');p.querySelector('.dica').textContent='';for(let i=0;i<5;i++)setTimeout(()=>beep(170+i*45,.06,'square',.05),i*75);setTimeout(()=>{k.classList.add('rasga');p.classList.add('luz');beep(900,.25,'triangle',.08,200);setTimeout(()=>{if(abre)cartasDoPacote()},calm?60:420)},calm?0:420)}}
 function cartasDoPacote(){const p=$('abre'),{v}=abre;p.className='on cartas';p.innerHTML=`<div class="lq">${v.map((x,i)=>`<button class="cv q${x.rar}" data-i="${i}" style="--q:${RARC[x.rar]};--d:${i*70}ms" aria-label="Virar carta ${i+1}"><span class="cx"><span class="fr"><i></i></span><span class="vs"><span class="${cardCls(x.id)}" style="--c:${kc(x.id)}">${cardHTML(x.id)}<span class="tp">${CARDS[x.id].cl==='n'?'Conjunto Básico':CLASSES[CARDS[x.id].cl].n}</span></span></span></span><span class="rt"></span></button>`).join('')}</div><div class="ab2"><button class="btn" id="aT">Virar todas</button></div>`;
  const vira=b=>{const i=+b.dataset.i,x=v[i];if(b.classList.contains('on')){return}b.classList.add('on');b.setAttribute('aria-label',`${CARDS[x.id].n}, ${RARN[x.rar]}`);b.querySelector('.rt').innerHTML=`<b style="color:${x.rar==='c'?'#d9dfec':RARC[x.rar]}">${RARN[x.rar]}</b>${x.ouro?`<u><img src="${LJ.ouro}" alt="ouro">+${x.ouro}</u>`:x.nova?'<em>Nova!</em>':`<s>${x.n} de ${maxCopies(x.id)}</s>`}`;
