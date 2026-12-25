@@ -277,6 +277,7 @@ dialog .mini{background:var(--panel);border-color:#75599f;margin:6px 0 12px}
  <div id="hand"></div>
  <div id="me" class="painel"><div class="efs" id="meS"></div><button class="face" id="meF" aria-label="Ver suas passivas"></button><div class="bars"><div class="hpw"><div class="hp"><u id="meB"></u><span id="meT"></span></div><div class="esc" id="meE"><img alt=""><b></b></div></div><div class="xp" id="meX"></div></div>
   <button class="btn" id="fim">Terminar turno</button>
+  <div id="repB" class="painel"></div>
   <div id="acoes"><div class="ac" id="passos" title="Passos que faltam neste turno"></div><button class="ac" id="hab" aria-label="Ataque básico"></button><div class="ac" id="mana" title="Mana pra usar cartas"></div></div>
   <button class="mini" id="volta">Desfazer</button><button class="mini" id="cemi"></button></div>
 </section>
@@ -314,6 +315,9 @@ body.navila #vila{display:block}body.navila #menu{display:none}
 #pool .sep{grid-column:1/-1;margin-top:14px;padding-top:16px;border-top:3px dashed #d9c48f;font:400 24px/1 var(--px);color:var(--ink2)}
 #salvaB{margin-top:10px}#salva{width:100%;font-size:21px;min-height:46px;background:#3f8f5a;box-shadow:0 4px 0 #23593a}#salva.muda{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #b27a14}#salva:disabled{background:var(--panel2);box-shadow:none;color:#a9f0b8;opacity:1;cursor:default}#salvaT{font-size:14.5px;line-height:1.3;color:#dccff0;margin-top:8px}
 #meusD button{display:inline-flex;align-items:center;gap:6px}#meusD img{width:22px;height:22px;object-fit:contain}#meusD .nv2{background:none;border:2px dashed #8a6fb8}.dkl{display:flex;gap:8px;margin:10px 0 12px}#dkN{flex:1;min-width:0;min-height:40px;border:0;border-radius:6px;padding:6px 12px;font:400 19px/1 var(--px);background:var(--panel2);color:#fff;box-shadow:inset 0 0 0 2px #8a6fb8}#dkX[hidden]{display:none}
+#repB{display:none}body.vendo #repB{position:fixed;z-index:4;right:14px;bottom:18px;display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:9px 10px;max-width:206px}#repB b{flex:1 1 100%;display:flex;justify-content:space-between;align-items:baseline;font:400 20px/1 var(--px)}#repB .mini{flex:1 1 auto;padding:4px 8px}#repB small{font-size:16px;color:#dccff0}body.vendo #fim,body.vendo #volta,body.vendo #espiar,body.vendo #vel,body.vendo #sair{display:none!important}body.vendo #hand .card{filter:none;opacity:1;cursor:default}@media(min-width:761px){body.vendo #cemi{bottom:158px}}body.vendo #mostra.meu{right:auto;left:78px}
+.reps{display:grid;gap:10px;margin:14px 0 18px}.rep{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:center;background:#eadfbe;border-radius:8px;padding:10px 14px}.rep b{font:400 22px/1.1 var(--px)}.rep b small{font-size:18px;color:var(--ink2)}.rep span{font:400 19px/1 var(--px);text-align:right}.rep .gan{color:#23713d}.rep .per{color:#a3282f}.rep>small{font-size:14.5px;color:var(--ink2)}.rep>div{display:flex;gap:8px;justify-content:flex-end;align-items:center}.rep .btn{font-size:18px;min-height:40px;padding:6px 13px}.rep em{font-size:14.5px;color:var(--ink2)}
+@media(max-width:760px){.rep{grid-template-columns:minmax(0,1fr)}.rep span{text-align:left}.rep>div{justify-content:flex-start}body.vendo #repB{position:fixed;left:8px;right:64px;top:128px;bottom:auto;flex-wrap:nowrap;max-width:none;gap:5px;padding:5px 8px}#repB b{flex:0 1 auto;display:block;font-size:17px}#repB small{display:block;font-size:14px;margin-top:2px}#repB .mini{padding:4px 7px;font-size:16px}}
 /* loja */
 #loja{position:fixed;inset:0;z-index:21;display:none;overflow:auto;overscroll-behavior:contain;background:#f3e6c4}#loja.on{display:block}
 #loja header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:10px 20px;background:var(--panel);color:#fff}#loja header h2{font-size:28px}#loja header .btn{margin-left:auto}
@@ -353,7 +357,7 @@ body.navila #vila{display:block}body.navila #menu{display:none}
 <div id="abre" role="dialog" aria-label="Abrindo pacotinho"></div>
 <dialog id="dlg"></dialog>
 <div id="nova" role="status" hidden><span id="novaT"></span><button class="btn" id="novaB">Atualizar agora</button></div>
-<script>{const VERSAO='20261225201224';
+<script>{const VERSAO='20261225202858',REGRA='a80e6359';
 /* Regras da luta. Sem tela: serve pro jogo e pra simulacao. */
 let W=16,H=16;const dim=n=>{W=H=n};
 const HAND_MAX=8,MANA_MAX=8,BASE_STEPS=3,FALL=12,DECK_SIZE=30;
@@ -1580,7 +1584,7 @@ function hud(){const h=me(),f=riv();
  let d='';if(S.over||busy)d=duel()&&busy&&!S.over&&S.turnOf===3-EU?NET?`Vez de ${riv().name}`:'Vez do rival':'';else if(sel==='ab')d='Ataque básico: escolha o alvo.';
  else if(sel>=0){const id=h.hand[sel],c=CARDS[id],t=targets(S,h,id);d=(innerWidth<761&&!leva?`${c.n}: ${c.d} `:'')+(cost(h,id)>h.mana?'Falta mana.':tapado(h,id,h)&&!t.some(p=>at(S,p.x,p.y)?.main)?'Tem parede no caminho: sem visão daqui.':!t.length?'Ninguém ao alcance agora.':leva?c.tg==='self'?'Solte no mapa pra usar.':'Solte perto do alvo que ela gruda nele.':c.tg==='self'?'Arraste pro mapa ou dê dois cliques pra usar.':hover&&t.some(p=>p.x===hover[0]&&p.y===hover[1])&&touch?'Toque de novo na casa pra confirmar.':'Arraste até o alvo ou toque na casa amarela.')}
  else if(alvo.length)d=`Toque no ${alvo.every(e=>e.type==='barril')?'barril':'inimigo'} pra atacar de graça.`;
- else d=h.hand.some(id=>cost(h,id)<=h.mana&&targets(S,h,id).length)||h.steps?h.far?'Caminho livre: você anda o dobro!':'Toque numa casa azul pra andar ou escolha uma carta.':'Nada mais pra fazer: termine o turno.';if(sel===-1&&!busy&&S.round>2&&(h.steps||alvo.length||h.hand.some(id=>cost(h,id)<=h.mana&&targets(S,h,id).length)))d='';$('dica').textContent=d;leque();
+ else d=h.hand.some(id=>cost(h,id)<=h.mana&&targets(S,h,id).length)||h.steps?h.far?'Caminho livre: você anda o dobro!':'Toque numa casa azul pra andar ou escolha uma carta.':'Nada mais pra fazer: termine o turno.';if(sel===-1&&!busy&&S.round>2&&(h.steps||alvo.length||h.hand.some(id=>cost(h,id)<=h.mana&&targets(S,h,id).length)))d='';if(VENDO)d=VENDO.txt;$('dica').textContent=d;leque();
  for(const u of S.units){const v=sc.u[u.id];if(v){v.root=u.root;v.gal=u.gal||0;v.stun=u.stun;v.sh=u.shield||0;v.mark=u.mark||'';v.pt=u.pt||0;v.bt=u.bt||0;v.mira=u.mira||0;v.charge=(u.charge||0)+(u.ready||0);v.warn=u.type==='king'&&u.intent.k==='investida'&&!u.stun}}}
 /* linha de visao na tela: casas que a carta alcanca, as tapadas por parede e o risco vermelho parando na parede */
 const COMVISAO=['foe','spot','wall'],soLonge=u=>CLASSES[u.cl].ab.r>1;
@@ -1670,26 +1674,28 @@ const EV={
  async combo(e){const u=sc.u[e.id];if(!u)return;float(sc,u.x,u.y,e.n+'!','#ffd34d',1);sc.shake=6;burst(sc,u.x,u.y,['#ff7a3d','#8fe9ff','#ffd34d','#fff'],20,1.6);beep(420,.1,'square',.07,900);beep(840,.18,'triangle',.07);await sleep(320)},
  async rune(e){burst(sc,e.x,e.y,['#ff9a3d','#ffd34d'],12);beep(260,.35,'triangle',.08,520);await sleep(220)},
  async fenix(e){const u=sc.u[e.id];u.hp=e.hp;say(u.sp[0]==='m'?'Fênix!':'Voltou à luta!');sc.shake=12;burst(sc,u.x,u.y,['#ffd34d','#f28a35','#fff'],50,2.2);beep(300,.6,'triangle',.09,1200);await sleep(600)},
- async card(e){sc.idAt=e.id;if(e.id===EU){if(CARDS[e.card].leg){say(CARDS[e.card].n+'!');sc.shake=5;await sleep(260)}return}hud();const m=$('mostra');m.innerHTML=`<div class="${cardCls(e.card)}" style="--c:${kc(e.card)}">${cardHTML(e.card)}</div>`;m.classList.add('on');const v=sc.u[e.id];if(CARDS[e.card].tg!=='self'&&v)sc.mark=[e.x,e.y];beep(440,.06);await sleep(1050);m.classList.remove('on');sc.mark=null},
+ async card(e){sc.idAt=e.id;$('mostra').classList.toggle('meu',e.id===EU);if(e.id===EU&&!VENDO){if(CARDS[e.card].leg){say(CARDS[e.card].n+'!');sc.shake=5;await sleep(260)}return}hud();const m=$('mostra');m.innerHTML=`<div class="${cardCls(e.card)}" style="--c:${kc(e.card)}">${cardHTML(e.card)}</div>`;m.classList.add('on');const v=sc.u[e.id];if(CARDS[e.card].tg!=='self'&&v)sc.mark=[e.x,e.y];beep(440,.06);await sleep(1050);m.classList.remove('on');sc.mark=null},
 };
 function bars(){const h=me(),a=sc.u[EU],f=riv(),b=sc.u[f.id];if(a)vida('me',a.hp,h.max,a.sh);if(b)vida('foe',b.hp,f.max,b.sh)}
 async function run(evs){const g=gen;for(const e of evs){if(g!==gen)return;if(EV[e.t]&&(!e.id||sc.u[e.id]||e.t==='spawn'))await EV[e.t](e)}}
 function sync(){for(const u of S.units){const v=sc.u[u.id];if(u.hp<=0){delete sc.u[u.id];continue}if(!v)put(sc,u);else{v.x=u.x;v.y=u.y;v.hp=u.hp;v.z=0;v.ox=v.oy=0;v.a=1;v.sq=0;v.rot=0}}}
 
+/* gravador do replay: cada jogada vira uma linha curta */
+let REC=null;const gv=(...o)=>{if(REC)REC.o.push(o)},desgrava=()=>{if(REC&&REC.o.length&&REC.o[REC.o.length-1][0]==='m')REC.o.pop()};
 /* ---------- vez do jogador ---------- */
 async function doing(fn,o){if(busy)return;const g=gen;busy=true;const evs=fn();hud();await run(evs);if(g!==gen)return;anota(evs,EU,o);sync();await levels();if(g!==gen)return;busy=false;if(S.over)return finish();hud()}
-async function useCard(i,x,y){undo=[];sel=-1;stats.cards++;hover=null;const c=me().hand[i];await doing(()=>{const ev=play(S,EU,i,x,y);manda({a:'card',i,c,x,y});return ev},{k:'card',c})}
+async function useCard(i,x,y){undo=[];sel=-1;stats.cards++;hover=null;const c=me().hand[i];await doing(()=>{gv('p',EU,i,x,y);const ev=play(S,EU,i,x,y);manda({a:'card',i,c,x,y});return ev},{k:'card',c})}
 const ask=(html,bind)=>new Promise(r=>{const d=$('dlg');d.innerHTML=html;d.oncancel=e=>e.preventDefault();d.showModal();bind(d,v=>{d.oncancel=null;d.close();r(v)})});
-async function levels(){const g=gen;while(!S.over&&(canLevel(me())||me().disc)){if(me().disc){const c=await ask(`<h2>Escolha uma carta</h2><p>Ela vai direto pra sua mão e só vale nesta luta.</p><div class="grid tres">${me().disc.map(c=>`<button class="${cardCls(c)}" style="--c:${kc(c)}" data-c="${c}">${cardHTML(c)}</button>`).join('')}</div>`,(d,ok)=>d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>ok(b.dataset.c)));if(g!==gen)return;take(S,EU,c);manda({a:'take',c});hud();continue}const u=me(),o=options(u);
+async function levels(){const g=gen;while(!S.over&&(canLevel(me())||me().disc)){if(me().disc){const c=await ask(`<h2>Escolha uma carta</h2><p>Ela vai direto pra sua mão e só vale nesta luta.</p><div class="grid tres">${me().disc.map(c=>`<button class="${cardCls(c)}" style="--c:${kc(c)}" data-c="${c}">${cardHTML(c)}</button>`).join('')}</div>`,(d,ok)=>d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>ok(b.dataset.c)));if(g!==gen)return;gv('t',EU,c);take(S,EU,c);manda({a:'take',c});hud();continue}const u=me(),o=options(u);
   const p=await ask(`<h2>Nível ${u.lv+1}!</h2><p>+1 de dano em tudo, 6 de vida e 1 carta. Escolha uma passiva, a que combinar mais com o seu baralho:</p><div class="duas">${o.map((p,i)=>`<button data-p="${p}" style="--c:${i?'#4a86dd':'#d8443f'}"><span>${'AB'[i]}</span><img src="${ICO[PASS[p].i]}" alt=""><b>${PASS[p].n}</b><small>${PASS[p].d}</small><em>Combina com ${PRA[p]}</em></button>`).join('')}</div>`,(d,ok)=>d.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>ok(b.dataset.p)));
-  if(g!==gen)return;{const ev=choose(S,EU,p);manda({a:'lv',p});await run(ev);if(g!==gen)return;anota(ev,EU,{k:'pas',c:p})}sync();hud()}}
+  if(g!==gen)return;{gv('l',EU,p);const ev=choose(S,EU,p);manda({a:'lv',p});await run(ev);if(g!==gen)return;anota(ev,EU,{k:'pas',c:p})}sync();hud()}}
 let touch=false;
-function bater(x,y){undo=[];sel=-1;hover=null;stats.ab++;doing(()=>{const ev=ability(S,EU,x,y);manda({a:'ab',x,y});return ev},{k:'ab'})}
+function bater(x,y){undo=[];sel=-1;hover=null;stats.ab++;doing(()=>{gv('b',EU,x,y);const ev=ability(S,EU,x,y);manda({a:'ab',x,y});return ev},{k:'ab'})}
 function clickTile(x,y){if(!myTurn())return;const h=me();{const e=at(S,x,y);if(e&&e.team!==h.team&&h.atks>0&&sel===-1&&soLonge(h)&&dist(h,e)<=abR(h)&&!los(S,h,e)){hover=[x,y];$('dica').textContent='Tem parede no caminho: sem visão daqui.';beep(160,.12,'square',.05);return}}const on=t=>t.some(p=>p.x===x&&p.y===y),again=()=>{if(!touch||(hover&&hover[0]===x&&hover[1]===y))return true;hover=[x,y];hud();return false};
  if(sel==='ab'){if(on(abTargets(S,h))){if(!again())return;bater(x,y)}else{sel=-1;hover=null;hud()}return}
  if(sel>=0){const id=h.hand[sel];if(cost(h,id)<=h.mana&&on(targets(S,h,id))){if(CARDS[id].tg!=='self'&&!again())return;useCard(sel,x,y)}else{sel=-1;hover=null;hud()}return}
  if(h.atks>0&&on(abTargets(S,h))){if(!again())return;return bater(x,y)}
- if(reach(S,h)[K(x,y)]){const snap=clone(S);hover=null;doing(()=>{const ev=walk(S,EU,x,y);manda({a:'walk',x,y});if(ev.every(e=>e.t==='walk'))undo.push(snap);else undo=[];return ev},{k:'anda'})}}
+ if(reach(S,h)[K(x,y)]){const snap=clone(S);hover=null;doing(()=>{gv('m',EU,x,y);const ev=walk(S,EU,x,y);manda({a:'walk',x,y});if(ev.every(e=>e.t==='walk'))undo.push(snap);else undo=[];return ev},{k:'anda'})}}
 $('hand').onclick=e=>{const b=e.target.closest('button');if(!b||!myTurn()||$('hand').dataset.arr)return;const i=+b.dataset.i,h=me(),id=h.hand[i],ag=performance.now(),dois=toque.i===i&&toque.id===id&&ag-toque.t<420;toque={i,id,t:ag};
  /* duplo clique: usa as de area e em voce, e as de alvo quando so tem um alvo possivel */
  if(dois&&cost(h,id)<=h.mana){const l=targets(S,h,id);if(CARDS[id].tg==='self'&&l.length)return useCard(i,h.x,h.y);if(l.length===1&&at(S,l[0].x,l[0].y))return useCard(i,l[0].x,l[0].y);sel=i;hover=null;hud();return}
@@ -1713,7 +1719,7 @@ const larga=e=>{if(!leva)return;const l=leva;leva=null;if(!l.on)return;l.g.remov
  sel=-1;hover=null;hud()};
 HD.onpointerup=larga;HD.onpointercancel=larga;
 $('hab').onclick=()=>{if(!myTurn()||me().atks<1)return;const l=abTargets(S,me());if(l.length===1)return bater(l[0].x,l[0].y);sel=sel==='ab'?-1:'ab';hover=null;hud()};
-$('volta').onclick=()=>{if(!myTurn()||!undo.length)return;const t=S.turnOf;S=undo.pop();S.turnOf=t;manda({a:'undo'});sel=-1;sync();aim();hud()};
+$('volta').onclick=()=>{if(!myTurn()||!undo.length)return;const t=S.turnOf;S=undo.pop();S.turnOf=t;desgrava();manda({a:'undo'});sel=-1;sync();aim();hud()};
 $('fim').onclick=()=>endTurn();
 
 /* ---------- vez do rival e dos bichos ---------- */
@@ -1722,23 +1728,23 @@ const TALK=['Hmm...','Deixa eu ver...','Agora você vai ver.','Boa jogada.','Ess
 const folga=(()=>{const c=new MessageChannel(),f=[];c.port1.onmessage=()=>{const r=f.shift();r&&r()};return()=>new Promise(r=>{f.push(r);c.port2.postMessage(0)})})();
 async function pensando(q){const g=gen;let t=performance.now();for(;;){const r=q.next();if(r.done)return r.value;if(performance.now()-t>6){await folga();if(g!==gen)return[];t=performance.now()}}}
 const FORTE={larg:12,top:9,am:5,limite:1700};
-async function rivalTurn(){const g=gen,ini=startTurn(S,2);await run(ini);if(g!==gen)return;anota(ini,2);if(S.over)return;sync();hud();if(Math.random()<.35)bubble(TALK[Math.random()*TALK.length|0]);
- const sobe=async()=>{while(!S.over&&canLevel(riv())){const o=options(riv()),p=o[passivaBoa(riv(),o)],ev=choose(S,2,p);await run(ev);if(g!==gen)return;anota(ev,2,{k:'pas',c:p});sync();hud()}};
+async function rivalTurn(){gv('s',2);const g=gen,ini=startTurn(S,2);await run(ini);if(g!==gen)return;anota(ini,2);if(S.over)return;sync();hud();if(Math.random()<.35)bubble(TALK[Math.random()*TALK.length|0]);
+ const sobe=async()=>{while(!S.over&&canLevel(riv())){const o=options(riv()),p=o[passivaBoa(riv(),o)],ev=(gv('l',2,p),choose(S,2,p));await run(ev);if(g!==gen)return;anota(ev,2,{k:'pas',c:p});sync();hud()}};
  await sobe();if(g!==gen)return;
  for(let k=0;k<14&&!S.over;k++){const t0=performance.now(),plano=await pensando(pensa(S,2,FORTE));if(g!==gen)return;const f=(k?380:620)-(performance.now()-t0);if(f>0)await sleep(f);if(g!==gen)return;let denovo=0;
-  for(let n=0;n<plano.length;n++){if(n)await sleep(260+Math.random()*260);if(g!==gen)return;const a=serve(S,2,plano[n]);if(!a){denovo=1;break}const antes=riv().deck.length,evs=act(S,2,a);await run(evs);if(g!==gen)return;anota(evs,2,{k:a.a==='walk'?'anda':a.a,c:a.c||0});sync();hud();if(S.over)break;
+  for(let n=0;n<plano.length;n++){if(n)await sleep(260+Math.random()*260);if(g!==gen)return;const a=serve(S,2,plano[n]);if(!a){denovo=1;break}const antes=riv().deck.length,evs=(gv('a',2,a),act(S,2,a));await run(evs);if(g!==gen)return;anota(evs,2,{k:a.a==='walk'?'anda':a.a,c:a.c||0});sync();hud();if(S.over)break;
    /* subiu de nivel ou comprou carta: pensa de novo com o que tem agora */
    if(canLevel(riv())){await sobe();if(g!==gen)return;denovo=1;break}if(riv().deck.length!==antes){denovo=1;break}}
   if(!denovo)break}
- if(!S.over){const ev=fimTurno(S,2);await run(ev);if(g!==gen)return;anota(ev,2);sync();hud()}}
-async function endTurn(){if(!myTurn())return;const g=gen;sel=-1;undo=[];hover=null;busy=true;hud();{const ev=fimTurno(S,EU);S.vez=0;manda({a:'fim',h:NET?resumo():0});await run(ev);if(g!==gen)return;anota(ev,EU)}sync();hud();
- if(S.over)return myStart();if(NET){await mundo(EU);if(g!==gen)return;return S.over?myStart():vezDele()}if(duel())await rivalTurn();else for(const u of[...S.units])if(u.team===1&&u.hp>0&&!S.over){const ev=foeTurn(S,u.id);await run(ev);if(g!==gen)return;anota(ev,u.id,{k:'bicho'});sync();hud()}
+ if(!S.over){gv('f',2);const ev=fimTurno(S,2);await run(ev);if(g!==gen)return;anota(ev,2);sync();hud()}}
+async function endTurn(){if(!myTurn())return;const g=gen;sel=-1;undo=[];hover=null;busy=true;hud();{gv('f',EU);const ev=fimTurno(S,EU);S.vez=0;manda({a:'fim',h:NET?resumo():0});await run(ev);if(g!==gen)return;anota(ev,EU)}sync();hud();
+ if(S.over)return myStart();if(NET){await mundo(EU);if(g!==gen)return;return S.over?myStart():vezDele()}if(duel())await rivalTurn();else for(const u of[...S.units])if(u.team===1&&u.hp>0&&!S.over){gv('r',u.id);const ev=foeTurn(S,u.id);await run(ev);if(g!==gen)return;anota(ev,u.id,{k:'bicho'});sync();hud()}
  if(g!==gen)return;await mundo(2);if(g!==gen)return;await myStart()}
-async function mundo(id){if(S.over||id===1||S.first===2&&byId(S,1).turn===0)return;const g=gen,ev=world(S);await run(ev);if(g!==gen)return;anota(ev,0);sync();hud()}
-async function myStart(){const g=gen;if(!S.over){const ev=startTurn(S,EU);S.vez=EU;await run(ev);if(g!==gen)return;anota(ev,EU);sync();hud();await levels();if(g!==gen)return}busy=false;if(S.over)return finish();hud()}
+async function mundo(id){if(S.over||id===1||S.first===2&&byId(S,1).turn===0)return;gv('w');const g=gen,ev=world(S);await run(ev);if(g!==gen)return;anota(ev,0);sync();hud()}
+async function myStart(){const g=gen;if(!S.over){gv('s',EU);const ev=startTurn(S,EU);S.vez=EU;await run(ev);if(g!==gen)return;anota(ev,EU);sync();hud();await levels();if(g!==gen)return}busy=false;if(S.over)return finish();hud()}
 const contas=h=>`<ul><li>Turnos: ${S.round}</li><li>Nível que você chegou: ${h.lv}</li><li>Cartas usadas: ${stats.cards}</li><li>Ataques básicos: ${stats.ab}</li><li>Dano total: ${stats.dmg}</li><li>Maior golpe: ${stats.max}</li></ul>${h.p.map(pasHTML).join('')}<button class="mini" onclick="document.getElementById('dlgH').hidden^=1">Ver o histórico da luta</button><div id="dlgH" hidden>${histHTML()}</div>`;
-function finish(){hud();const w=S.over===(EU===1?'win':'lose'),g=gen;{const u=sc.u[w?EU:riv().id];if(u){u.win=1;aim(u.id)}}if(duel()&&!NET)bubble(w?'Boa luta! Quero revanche.':'Boa luta!',4000);if(w)[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.2,'square',.06),i*130));else beep(300,.8,'square',.07,60);
- setTimeout(async()=>{if(g!==gen)return;if(NET)return NET.acabou(w);const f=S.fight,h=me(),pago=premia(duel()?'duelo':'rei',w);const v=await ask(`<h2>${w?'Você venceu!':'Você perdeu'}</h2><p>${w?(duel()?'O rival ficou sem resposta.':'O Rei Rato não reina mais nesta ilha.'):'Troque umas cartas ou escolha outras passivas e tente de novo.'}</p>${pago}${contas(h)}<div class="fights" style="margin-top:16px"><button class="btn" data-v="1">Jogar de novo</button><button class="btn alt" data-v="">Voltar pra vila</button></div>`,(d,ok)=>d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>ok(b.dataset.v)));v?start(f):quit()},w?900:700)}
+function finish(){hud();const rep=gravaFim();const w=S.over===(EU===1?'win':'lose'),g=gen;{const u=sc.u[w?EU:riv().id];if(u){u.win=1;aim(u.id)}}if(duel()&&!NET)bubble(w?'Boa luta! Quero revanche.':'Boa luta!',4000);if(w)[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.2,'square',.06),i*130));else beep(300,.8,'square',.07,60);
+ setTimeout(async()=>{if(g!==gen)return;if(NET)return NET.acabou(w);const f=S.fight,h=me(),pago=premia(duel()?'duelo':'rei',w);const v=await ask(`<h2>${w?'Você venceu!':'Você perdeu'}</h2><p>${w?(duel()?'O rival ficou sem resposta.':'O Rei Rato não reina mais nesta ilha.'):'Troque umas cartas ou escolha outras passivas e tente de novo.'}</p>${pago}${contas(h)}<div class="fights" style="margin-top:16px"><button class="btn" data-v="1">Jogar de novo</button>${rep?'<button class="btn alt" data-v="r">Ver o replay</button>':''}<button class="btn alt" data-v="">Voltar pra vila</button></div>`,(d,ok)=>d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>ok(b.dataset.v)));v==='r'?verReplay(rep):v?start(f):quit()},w?900:700)}
 
 /* ---------- botoes e janelas ---------- */
 function info(html){const d=$('dlg');d.oncancel=null;d.innerHTML=html+'<button class="btn alt" id="dn">Voltar</button>';d.showModal();$('dn').onclick=()=>d.close()}
@@ -1753,13 +1759,13 @@ $('perto').onclick=()=>{sc.manual=false;sc.uz=0;sc.close=!sc.close;$('perto').se
 $('vel').onclick=()=>{speed=speed===1?2:1;$('vel').textContent=speed+'x';$('vel').setAttribute('aria-pressed',speed===2)};
 $('som').onclick=()=>{sound=!sound;$('som').textContent=sound?'Som':'Mudo';$('som').setAttribute('aria-pressed',!sound)};
 $('sair').onclick=()=>NET&&S&&!S.over?confirma(`Sair agora dá a vitória pra ${riv().name}. Quer sair?`,'Sair da luta',quit):quit();
-function quit(){gen++;S=null;if(NET){NET.fecha();NET=null}EU=1;busy=false;if($('dlg').open)$('dlg').close();document.body.classList.remove('lutando');entrarVila()}
+function quit(){gen++;S=null;REC=null;if(VENDO){VENDO=null;speed=1;$('vel').textContent='1x';$('vel').setAttribute('aria-pressed',false);document.body.classList.remove('vendo')}if(NET){NET.fecha();NET=null}EU=1;busy=false;if($('dlg').open)$('dlg').close();document.body.classList.remove('lutando');entrarVila()}
 function enterFight(){document.body.classList.add('lutando');$('jogo').style.setProperty('--bgk',TH[MAPS[S.map].th].sky);const close=true;sc=Scene($('tab'),S.map,S);sc.close=close;/* quem joga com o 2 ve o mapa do lado dele */if(EU===2)spinTo(sc,2*QT);$('perto').setAttribute('aria-pressed',!close);for(const u of S.units)if(u.hp>0)put(sc,u);sel=-1;undo=[];hover=null;seen=[];rseen=0;peek=false;$('espiar').setAttribute('aria-pressed',false);$('espiar').textContent='Espiar';$('rhand').dataset.k='';desenhaHist();view();sc.cam={...sc.to}}
 /* rival do treino: com a colecao, o baralho dele cresce junto com o seu */
 function rivalDe(){const c=cfg.riv||CLN[Math.random()*CLN.length|0][0],K=CLASSES[c],ns=Object.keys(K.decks),n=ns[Math.random()*ns.length|0],alvo=K.decks[n],deck=LIVRE?alvo:deckDoNivel(c,alvo,emUso(cfg.cl).d,cfg.cl);let q=0;for(const i in alvo)q+=Math.min(alvo[i],deck[i]||0);return{cl:c,nome:K.n+' rival',deck,estilo:q>=20?n:'Iniciante'}}
-async function start(f,o={}){if(naVila)sairVila();gen++;const g=gen,rv=f==='duelo'?rivalDe():null;S=newGame({fight:f,cl:cfg.cl,deck:emUso(cfg.cl).d,seed:o.seed??(Math.random()*1e9|0),map:o.map??(cfg.map===''?undefined:+cfg.map),dois:rv||undefined});if(rv)byId(S,2).style=rv.estilo;S.turnOf=0;stats={dmg:0,max:0,cards:0,ab:0};HIST=[];enterFight();busy=true;hud();say(MAPS[S.map].n);
- if(!o.fast){await sleep(700);if(g!==gen)return;const out=await maoInicial();if(g!==gen)return;if(out.length)swap(S,1,out);hud()}
- if(duel()){const tr=trocaIni(riv());if(tr.length)swap(S,2,tr);bubble('Boa sorte!');await sleep(500);if(g!==gen)return;if(S.first===2){await rivalTurn();if(g!==gen)return}}await myStart()}
+async function start(f,o={}){if(VENDO)quit();if(naVila)sairVila();gen++;const g=gen,rv=f==='duelo'?rivalDe():null;const q={fight:f,cl:cfg.cl,deck:{...emUso(cfg.cl).d},seed:o.seed??(Math.random()*1e9|0),map:o.map??(cfg.map===''?undefined:+cfg.map),...(rv?{dois:{cl:rv.cl,deck:{...rv.deck},nome:rv.nome,estilo:rv.estilo}}:{})};S=newGame(q);REC={q,o:[]};if(rv)byId(S,2).style=rv.estilo;S.turnOf=0;stats={dmg:0,max:0,cards:0,ab:0};HIST=[];enterFight();busy=true;hud();say(MAPS[S.map].n);
+ if(!o.fast){await sleep(700);if(g!==gen)return;const out=await maoInicial();if(g!==gen)return;if(out.length){gv('x',1,out);swap(S,1,out)}hud()}
+ if(duel()){const tr=trocaIni(riv());if(tr.length){gv('x',2,tr);swap(S,2,tr)}bubble('Boa sorte!');await sleep(500);if(g!==gen)return;if(S.first===2){await rivalTurn();if(g!==gen)return}}await myStart()}
 async function maoInicial(){const h=me(),out=new Set();await ask(`<h2>Sua mão inicial</h2><p>${duel()?(S.first===EU?'Você começa.':(NET?riv().name:'O rival')+' começa, então você ganhou 1 carta e '+RULE.extra+' de vida a mais.'):'O Rei Rato te espera.'} Todo turno você anda, dá 1 ataque básico de graça e gasta a mana nas cartas, arrastando pro mapa.</p><p style="margin-top:8px">${matchMedia('(pointer:coarse)').matches?'Arraste pra mexer no mapa e gire com dois dedos.':'Botão esquerdo arrasta o mapa, direito gira e a rodinha dá zoom.'} Toque nas cartas que quer trocar.</p><div class="grid">${h.hand.map((c,i)=>`<button class="${cardCls(c)}" style="--c:${kc(c)}" data-i="${i}" aria-pressed="false">${cardHTML(c)}</button>`).join('')}</div><button class="btn" id="dn">Começar</button>`,(d,ok)=>{d.querySelector('.grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;out.has(i)?out.delete(i):out.add(i);b.classList.toggle('fora',out.has(i));b.setAttribute('aria-pressed',out.has(i));$('dn').textContent=out.size?`Trocar ${out.size} e começar`:'Começar'};$('dn').onclick=()=>ok()});return[...out]}
 const ro=new ResizeObserver(view);ro.observe($('area'));ro.observe($('jogo'));addEventListener('resize',()=>S&&leque());
 
@@ -1797,7 +1803,7 @@ const VIEW={cartas:[0,3,-6,6,6,2,5,1],casa:[0,3,-6,6,6,2,5,1],forja:[0,3,6,6,-6,
 const VW={caverna:4,fonte:2,barraca:2};
 const VILA={n:'Vila',th:'mato',lago:14,m:[],o:[]};
 /* moradores: um por um, conforme o jogo for precisando (a folha 'gente' tem 16 desenhos prontos) */
-const GENTE=[{i:1,n:'Nara',c:'Arena, PvP',x:9,y:17,ic:'extra',t:()=>['Quer duelar? Dá pra treinar contra o computador ou chamar um amigo por link.',[['Chamar um amigo',()=>amigo()],['Treinar',()=>lutar('duelo')],['Agora não']],'arena']},
+const GENTE=[{i:1,n:'Nara',c:'Arena, PvP',x:9,y:17,ic:'extra',t:()=>['Quer duelar? Dá pra treinar contra o computador, chamar um amigo por link ou só assistir o computador jogando com o seu baralho.',[['Chamar um amigo',()=>amigo()],['Treinar',()=>lutar('duelo')],['Assistir',()=>assistir()],['Replays',()=>replays()],['Agora não']],'arena']},
  {i:0,n:'Tuco',c:'Pacotinhos',x:23,y:17,ic:'mochila',t:()=>LIVRE?['Você tá com todas as cartas liberadas, não precisa de pacotinho nenhum! Pra voltar pra sua coleção, vai em Conta.',[['Beleza']]]:[col.pac?`Você tem ${col.pac} ${col.pac>1?'pacotinhos':'pacotinho'} pra abrir! Quer ver o que tem dentro?`:'Pacotinho fresquinho, com 5 cartas dentro! Aceito ouro e diamante.',[[col.pac?'Abrir pacotinhos':'Ver pacotinhos',()=>loja()],['Agora não']]]}];
 /* lugares que abrem sem morador: anda ate a porta e entra */
 const LUGAR={caverna:{pic:()=>PIC.king,n:'Caverna do Rei Rato',c:'PvE',em:[8,28],ic:'u_caveira',t:()=>['Dá pra ouvir dente rangendo lá dentro. O Rei Rato tem 240 de vida, chama reforço e corre pra cima de você.',[['Entrar na caverna',()=>lutar('rei')],['Agora não']]]}};
@@ -2051,14 +2057,14 @@ let undoR=[];
 function abreLuta(){const d=$('dlg');d.oncancel=null;if(d.open)d.close();if(naVila)sairVila();if($('livro').classList.contains('on'))$('livroX').click();deVila=true;tiraHash();undoR=[];document.title=TIT}
 async function netLuta(c){gen++;const g=gen;EU=NET.dono?1:2;NET.parN=limpaNome(EU===1?c.b.nome:c.a.nome);abreLuta();
  S=newGame({fight:'duelo',cl:c.a.cl,deck:c.a.deck,nome:limpaNome(c.a.nome),dois:{...c.b,nome:limpaNome(c.b.nome)},seed:c.seed|0,map:Math.max(0,Math.min(MAPS.length-1,c.map|0))});
- S.turnOf=0;S.vez=0;stats={dmg:0,max:0,cards:0,ab:0};HIST=[];enterFight();busy=true;hud();say(MAPS[S.map].n);[440,660,880].forEach((f,i)=>setTimeout(()=>beep(f,.12,'square',.05),i*110));
+ REC={q:{fight:'duelo',cl:c.a.cl,deck:c.a.deck,nome:limpaNome(c.a.nome),dois:{cl:c.b.cl,deck:c.b.deck,nome:limpaNome(c.b.nome)},seed:c.seed|0,map:S.map},o:[]};S.turnOf=0;S.vez=0;stats={dmg:0,max:0,cards:0,ab:0};HIST=[];enterFight();busy=true;hud();say(MAPS[S.map].n);[440,660,880].forEach((f,i)=>setTimeout(()=>beep(f,.12,'square',.05),i*110));
  await sleep(700);if(g!==gen)return;const meuT=await maoInicial();if(g!==gen)return;say(`Esperando ${riv().name}...`);const tv=setInterval(()=>g===gen?say(`Esperando ${riv().name}...`):clearInterval(tv),1100);
- const t=await NET.trocas(meuT);clearInterval(tv);if(g!==gen)return;for(const i of[1,2]){const u=byId(S,i),l=t[i-1].filter(k=>k<u.hand.length);if(l.length)swap(S,i,l)}
+ const t=await NET.trocas(meuT);clearInterval(tv);if(g!==gen)return;for(const i of[1,2]){const u=byId(S,i),l=t[i-1].filter(k=>k<u.hand.length);if(l.length){gv('x',i,l);swap(S,i,l)}}
  seen=[];hud();await sleep(500);if(g!==gen)return;if(S.first===EU)await myStart();else await vezDele()}
 /* voltou depois de cair, ou as telas tinham ficado diferentes */
-async function netRetoma(m){gen++;const g=gen;EU=NET.dono?1:2;abreLuta();S=m.s;S.turnOf=S.vez;HIST=Array.isArray(m.h)?m.h:[];stats=stats||{dmg:0,max:0,cards:0,ab:0};NET.parN=byId(S,3-EU).name;enterFight();busy=true;hud();say('Luta retomada');
+async function netRetoma(m){gen++;const g=gen;EU=NET.dono?1:2;abreLuta();REC=null;S=m.s;S.turnOf=S.vez;HIST=Array.isArray(m.h)?m.h:[];stats=stats||{dmg:0,max:0,cards:0,ab:0};NET.parN=byId(S,3-EU).name;enterFight();busy=true;hud();say('Luta retomada');
  if(S.over)return finish();if(S.vez===EU){await levels();if(g!==gen)return;busy=false;hud()}else await ouve()}
-async function vezDele(){const g=gen,id=3-EU;busy=true;const ev=startTurn(S,id);S.vez=id;await run(ev);if(g!==gen)return;anota(ev,id);sync();hud();if(S.over)return finish();await ouve()}
+async function vezDele(){const g=gen,id=3-EU;busy=true;gv('s',id);const ev=startTurn(S,id);S.vez=id;await run(ev);if(g!==gen)return;anota(ev,id);sync();hud();if(S.over)return finish();await ouve()}
 async function ouve(){const g=gen,id=3-EU;undoR=[];
  while(!S.over){hud();const a=await NET.prox();if(g!==gen)return;const r=await repete(a,id,g);if(g!==gen)return;if(!r){NET.torta();continue}if(r==='fim')break}
  if(!S.over){await mundo(id);if(g!==gen)return}
@@ -2066,13 +2072,13 @@ async function ouve(){const g=gen,id=3-EU;undoR=[];
 /* repete aqui a jogada que o outro fez la, conferindo se ela vale */
 async function repete(a,id,g){const u=byId(S,id),ok=(l,x,y)=>l.some(p=>p.x===x&&p.y===y);let ev,o={};if(!a||typeof a!=='object')return false;
  if(a.a!=='take'&&a.a!=='lv'&&a.a!=='fim'&&a.a!=='undo'&&!(Number.isInteger(a.x)&&Number.isInteger(a.y)))return false;
- if(a.a==='walk'){if(!reach(S,u)[K(a.x,a.y)])return false;const f=clone(S);ev=walk(S,id,a.x,a.y);if(ev.every(e=>e.t==='walk'))undoR.push(f);else undoR=[];o={k:'anda'}}
- else if(a.a==='undo'){if(!undoR.length)return false;const t=S.turnOf;S=undoR.pop();S.turnOf=t;sync();aim();hud();return true}
- else if(a.a==='card'){const c=u.hand[a.i];if(!c||c!==a.c||cost(u,c)>u.mana||!ok(targets(S,u,c),a.x,a.y))return false;undoR=[];ev=play(S,id,a.i,a.x,a.y);o={k:'card',c}}
- else if(a.a==='ab'){if(u.atks<1||!ok(abTargets(S,u),a.x,a.y))return false;undoR=[];ev=ability(S,id,a.x,a.y);o={k:'ab'}}
- else if(a.a==='take'){if(!u.disc||!u.disc.includes(a.c))return false;take(S,id,a.c);hud();return true}
- else if(a.a==='lv'){if(!canLevel(u)||!options(u).includes(a.p))return false;ev=choose(S,id,a.p);o={k:'pas',c:a.p}}
- else if(a.a==='fim'){ev=fimTurno(S,id);S.vez=0;const h=resumo();await run(ev);if(g!==gen)return;anota(ev,id);sync();hud();if(h!==a.h)NET.torta();return'fim'}
+ if(a.a==='walk'){if(!reach(S,u)[K(a.x,a.y)])return false;const f=clone(S);gv('m',id,a.x,a.y);ev=walk(S,id,a.x,a.y);if(ev.every(e=>e.t==='walk'))undoR.push(f);else undoR=[];o={k:'anda'}}
+ else if(a.a==='undo'){if(!undoR.length)return false;const t=S.turnOf;S=undoR.pop();S.turnOf=t;desgrava();sync();aim();hud();return true}
+ else if(a.a==='card'){const c=u.hand[a.i];if(!c||c!==a.c||cost(u,c)>u.mana||!ok(targets(S,u,c),a.x,a.y))return false;undoR=[];gv('p',id,a.i,a.x,a.y);ev=play(S,id,a.i,a.x,a.y);o={k:'card',c}}
+ else if(a.a==='ab'){if(u.atks<1||!ok(abTargets(S,u),a.x,a.y))return false;undoR=[];gv('b',id,a.x,a.y);ev=ability(S,id,a.x,a.y);o={k:'ab'}}
+ else if(a.a==='take'){if(!u.disc||!u.disc.includes(a.c))return false;gv('t',id,a.c);take(S,id,a.c);hud();return true}
+ else if(a.a==='lv'){if(!canLevel(u)||!options(u).includes(a.p))return false;gv('l',id,a.p);ev=choose(S,id,a.p);o={k:'pas',c:a.p}}
+ else if(a.a==='fim'){gv('f',id);ev=fimTurno(S,id);S.vez=0;const h=resumo();await run(ev);if(g!==gen)return;anota(ev,id);sync();hud();if(h!==a.h)NET.torta();return'fim'}
  else return false;
  hud();await run(ev);if(g!==gen)return;anota(ev,id,o);sync();hud();return true}
 const TIT=document.title;document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=TIT;if(NET)NET.bate()});
@@ -2090,6 +2096,41 @@ function comecoOnline(){if(SITE){olhaVersao();setInterval(olhaVersao,60000);docu
  if(SITE&&v&&v.cod&&(!c||c===v.cod)&&CLASSES[v.cl])depois={volta:v};else if(c)depois={sala:c};
  abreEntrada('porta');$('carrega')?.remove();if(!NOME&&!temGoogle()||!perfil.novo&&(r||depois?.volta))passa(1);else if(typeof contaComeca==='function')contaComeca()}
 addEventListener('hashchange',()=>{const c=codDe(location.hash);if(!c||NET||S)return;if(ent){depois={sala:c};if(ent==='porta')desenhaEntrada()}else amigo(c)});
+/* ================= replay: guarda so as jogadas; com a mesma semente a luta se repete igualzinha ================= */
+const repL=()=>{const l=store('lc8_rep');return Array.isArray(l)?l:[]};
+/* fim da luta: vai pra lista, as 12 mais novas */
+function gravaFim(){const r=REC;REC=null;if(!r||!S||!S.over||r.o.length<4)return null;const x={...r,g:REGRA,t:Date.now(),eu:EU,w:S.over==='win'?1:2,n:S.round,hp:[1,2].map(i=>Math.max(0,byId(S,i)?.hp||0))};store('lc8_rep',[x,...repL()].slice(0,12));return x}
+/* faz a jogada gravada e devolve os acontecimentos e o que escrever no historico */
+function refaz(o){const[k,id,a,b,c]=o,u=byId(S,id);
+ return k==='s'?[startTurn(S,id),{}]:k==='f'?[fimTurno(S,id),{}]:k==='w'?[world(S),{}]:k==='x'?(swap(S,id,a),[[],{}]):k==='m'?[walk(S,id,a,b),{k:'anda'}]:k==='p'?(h=>[play(S,id,a,b,c),{k:'card',c:h}])(u.hand[a]):k==='b'?[ability(S,id,a,b),{k:'ab'}]:k==='t'?(take(S,id,a),[[],{}]):k==='l'?[choose(S,id,a),{k:'pas',c:a}]:k==='r'?[foeTurn(S,id),{k:'bicho'}]:k==='a'?(h=>[act(S,id,a),{k:a.a==='walk'?'anda':a.a,c:h}])(a.a==='card'?u.hand[a.i]:0):[[],{}]}
+let VENDO=null;
+const vEsp=async ms=>{const g=gen;let t=ms/speed;while(g===gen&&VENDO&&(t>0||VENDO.par)){if(VENDO.par&&VENDO.passo){VENDO.passo=0;return}await new Promise(r=>setTimeout(r,40));if(!VENDO?.par)t-=40}};
+/* mostra uma luta a partir das jogadas: `fonte` pode ser uma lista pronta ou o computador pensando na hora */
+async function mostraLuta(q,fonte,o={}){if(naVila)sairVila();deVila=true;gen++;const g=gen;if($('dlg').open)$('dlg').close();EU=o.eu||1;S=newGame(q);if(q.dois?.estilo)byId(S,2).style=q.dois.estilo;S.turnOf=0;stats={dmg:0,max:0,cards:0,ab:0};HIST=[];REC=o.grava?{q,o:[],ia:1}:null;VENDO={par:0,passo:0,txt:'',tit:o.tit||'Replay'};document.body.classList.add('vendo');speed=o.vel||1;enterFight();peek=true;$('rhand').dataset.k='';busy=true;hud();barraRep();say(MAPS[S.map].n);await vEsp(900);
+ const nm=id=>id===EU&&o.eu?'Você':byId(S,id)?.name||'Bicho';let h0=0;
+ for await(const op of fonte){if(g!==gen)return;const[k,id]=op;if(S.over)break;
+  if(k==='s'){const f=byId(S,3-id);h0=f?f.hp+f.shield:0;S.turnOf=id;VENDO.txt=`Vez: ${nm(id)}`;hud();barraRep()}
+  const carta=k==='p'?op[2]:k==='a'&&op[2].a==='card'?op[2].i:-1;if(carta>=0&&id===EU){sel=carta;hud();await vEsp(520);if(g!==gen)return;sel=-1}else if(k==='m'||k==='b'||k==='a')await vEsp(320);if(g!==gen)return;
+  gv(...op);const[ev,x]=refaz(op);hud();await run(ev);if(g!==gen)return;if(k!=='x')anota(ev,k==='w'?0:id,x);sync();hud();
+  /* fim do turno: resume o que a pessoa acabou de ver */
+  if(k==='f'&&!S.over&&S.fight==='duelo'){const u=byId(S,id),f=byId(S,3-id),d=Math.max(0,h0-f.hp-f.shield),D=dist(u,f);VENDO.txt=`${nm(id)} ${d?`tirou ${d}`:'não bateu'} e terminou ${los(S,u,f)?`a ${D} ${D>1?'casas':'casa'}`:'escondido atrás da parede'}.`;hud();await vEsp(1500);if(g!==gen)return}}
+ if(g!==gen)return;const x=gravaFim()||o.rep;VENDO.par=0;await vEsp(900);if(g!==gen)return;const v=S.over==='win'?1:2,q2=[1,2].map(i=>byId(S,i));
+ const r=await ask(`<h2>${o.eu?(v===EU?'Você venceu essa':'Você perdeu essa'):`${CLASSES[q2[v-1].cl||'g'].n} venceu`}</h2><p>${S.round} turnos. Sobrou com ${Math.max(0,q2[v-1].hp)} de ${q2[v-1].max} de vida.</p><button class="mini" onclick="document.getElementById('dlgH').hidden^=1" style="margin-top:12px">Ver o histórico da luta</button><div id="dlgH" hidden>${histHTML()}</div><div class="fights" style="margin-top:16px">${o.outra?'<button class="btn" data-v="o">Assistir outra</button>':''}${x?`<button class="btn${o.outra?' alt':''}" data-v="r">Ver de novo</button>`:''}<button class="btn alt" data-v="">Voltar pra vila</button></div>`,(d,ok)=>d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>ok(b.dataset.v)));
+ if(r==='o')return assistir();if(r==='r')return verReplay(x);quit()}
+function barraRep(){const e=$('repB');if(!VENDO)return;e.innerHTML=`<b>${VENDO.tit}<small>Turno ${Math.max(1,S.round)}</small></b><button class="mini" id="rP" aria-pressed="${!!VENDO.par}">${VENDO.par?'Continuar':'Pausar'}</button>${VENDO.par?'<button class="mini" id="rN">Próxima</button>':''}<button class="mini" id="rV">${speed}x</button><button class="mini" id="rS">Sair</button>`;
+ $('rP').onclick=()=>{VENDO.par=!VENDO.par;VENDO.passo=0;barraRep()};if($('rN'))$('rN').onclick=()=>VENDO.passo=1;$('rV').onclick=()=>{speed=speed===1?2:speed===2?4:1;barraRep()};$('rS').onclick=()=>quit()}
+const verReplay=r=>mostraLuta(r.q,r.o,{eu:r.ia?0:r.eu||1,rep:r,tit:'Replay'});
+/* o computador joga dos dois lados, pensando no nivel maximo, com o seu baralho em uso */
+async function*iaContraIa(){for(const i of[1,2]){const t=trocaIni(byId(S,i));if(t.length)yield['x',i,t]}
+ let v=S.first;for(let n=0;n<90&&!S.over;n++){const u=()=>byId(S,v);yield['s',v];if(S.over)return;
+  const sobe=function*(){while(!S.over&&canLevel(u())){const o=options(u());yield['l',v,o[passivaBoa(u(),o)]]}};yield*sobe();
+  for(let k=0;k<14&&!S.over;k++){const p=await pensando(pensa(S,v,FORTE));if(!S||!p.length)break;let d=0;for(const a0 of p){const a=serve(S,v,a0);if(!a){d=1;break}const l=u().deck.length;yield['a',v,a];if(S.over)return;if(canLevel(u())){yield*sobe();d=1;break}if(u().deck.length!==l){d=1;break}}if(!d)break}
+  if(S.over)return;yield['f',v];if(S.over)return;if(v===2&&!(S.first===2&&byId(S,1).turn===0))yield['w'];v=3-v}}
+function assistir(){const cl=cfg.cl;if(quantas(cl)!==30)return lutar('duelo');const rv=rivalDe(),q={fight:'duelo',cl,deck:{...emUso(cl).d},seed:Math.random()*1e9|0,...(cfg.map===''?{}:{map:+cfg.map}),nome:CLASSES[cl].n,dois:{cl:rv.cl,deck:rv.deck,nome:rv.nome,estilo:rv.estilo}};mostraLuta(q,iaContraIa(),{grava:1,outra:1,tit:'Assistindo'})}
+/* codigo curto pra mandar a luta pra alguem analisar */
+async function codigoRep(r){const s=JSON.stringify({g:r.g,q:r.q,o:r.o,eu:r.eu,ia:r.ia,w:r.w});const b=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());let t='';for(const c of b)t+=String.fromCharCode(c);return'LUTA1.'+btoa(t)}
+function replays(){const l=repL(),d=$('dlg'),nm=(r,i)=>r.q.fight==='rei'&&i===2?'Rei Rato':CLASSES[i===1?r.q.cl:r.q.dois.cl].n;d.oncancel=null;d.innerHTML=`<h2>Replays</h2>${l.length?`<p>As suas 12 últimas lutas. Quando as cartas ou regras mudam, os replays antigos param de rodar.</p><div class="reps">${l.map((r,i)=>{const ok=r.g===REGRA,e=r.eu||1,D=new Date(r.t);return`<div class="rep"><b>${nm(r,e)} x ${nm(r,3-e)}${r.q.dois?.estilo?` <small>${String(r.q.dois.estilo).replace(/</g,'')}</small>`:''}</b><span class="${r.ia?'':r.w===e?'gan':'per'}">${r.ia?`Computador: ${nm(r,r.w)} venceu`:r.w===e?'Você venceu':'Você perdeu'}</span><small>${r.n} turnos, ${D.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} às ${D.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small><div>${ok?`<button class="btn" data-v="${i}">Assistir</button>`:'<em>Versão antiga</em>'}<button class="btn alt" data-c="${i}">Copiar código</button></div></div>`}).join('')}</div>`:'<p style="margin-bottom:16px">Nenhuma luta gravada ainda. Toda luta que terminar aparece aqui.</p>'}<button class="btn alt" id="dn">Voltar</button>`;if(!d.open)d.showModal();$('dn').onclick=()=>d.close();
+ d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{d.close();verReplay(l[+b.dataset.v])});d.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{let ok=1;const t=await codigoRep(l[+b.dataset.c]);try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;d.append(a);a.select();ok=document.execCommand('copy');a.remove()}b.textContent=ok?'Copiado!':'Não deu';setTimeout(()=>b.textContent='Copiar código',1800)})}
 /* ================= loja de pacotinhos, abertura e coleção na tela ================= */
 const RARC={c:'#9aa3b5',r:'#4a9bff',e:'#c15cf0',l:'#ffb52e'};
 let lojaEd=1;const edi=()=>EDICOES.find(e=>e.id===lojaEd)||EDICOES[0];
