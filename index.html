@@ -607,8 +607,9 @@ dialog.misd{width:min(660px,calc(100vw - 20px))}
 @media(prefers-reduced-motion:reduce){#vmis.tem::after{animation:none}}
 .dp .btn:disabled{opacity:.85!important;filter:grayscale(.55) brightness(.8)}
 @media(max-width:760px){dialog.misd h2{font-size:30px}.misd .mis{gap:7px;margin:10px 0 12px}.misd .mv{margin-bottom:12px}.misd .ml.feita .mr{justify-content:flex-start;gap:8px;margin-top:4px}.misd .ml.feita .mr::before{width:26px;height:26px}.misd .ml{padding:8px 10px}}
+.btn.cima2{display:flex;align-items:center;justify-content:center;gap:9px}.btn.cima2 img{width:28px;height:28px;object-fit:contain}
 </style>
-<script>{const VERSAO='20261227194714',REGRA='46e286e9';
+<script>{const VERSAO='20261227200558',REGRA='46e286e9';
 /* Regras da luta. Sem tela: serve pro jogo e pra simulacao. */
 let W=16,H=16;const dim=n=>{W=H=n};
 const HAND_MAX=8,MANA_MAX=10,BASE_STEPS=3,FALL=12,DECK_SIZE=30;
@@ -2866,7 +2867,7 @@ function desenhaPac(){const n=col.pac,E=edi(),lista=doPacote(E.id),tem=lista.fil
  <p class="sb">Todo pacotinho tem pelo menos uma rara ou melhor. Épica ou melhor garantida em até <b>${PACOTE.gE-col.pe}</b> ${PACOTE.gE-col.pe>1?'pacotinhos':'pacotinho'}, lendária em até <b>${PACOTE.gL-col.pl}</b>. Carta que passa do limite (2 de cada, 1 se for lendária) vira ouro na hora.</p></div>`;
  if($('lEd'))$('lEd').onclick=e=>{const b=e.target.closest('button');if(b){lojaEd=+b.dataset.v;desenhaLoja()}};
  const compra=(k,p)=>()=>{if(col[k]<p)return;col[k]-=p;col.pac++;guardaCol();beep(880,.07,'square',.05);setTimeout(()=>beep(1320,.14,'square',.05),70);desenhaLoja();const i=$('lPac');i.classList.add('pula');$('lAbre').focus({preventScroll:true})};
- $('lO').onclick=compra('ouro',PACOTE.ouro);$('lD').onclick=compra('dia',PACOTE.dia);$('lPac').onclick=$('lAbre').onclick=()=>abrir();$('lMis').onclick=()=>{missoes();const d=$('dlg'),f=d.onclose;d.onclose=()=>{f&&f();if($('loja').classList.contains('on'))desenhaLoja()}}}
+ $('lO').onclick=compra('ouro',PACOTE.ouro);/* diamante custa dinheiro: sempre pergunta antes de gastar */$('lD').onclick=()=>{const p=PACOTE.dia;if(col.dia<p)return;confirma(`Você vai gastar <b>${p} diamantes</b> em 1 pacotinho. Você tem ${col.dia} e vai ficar com ${col.dia-p}.`,`<img src="${LJ.dia}" alt="">Gastar ${p} diamantes`,compra('dia',p),'Cancelar');$('cs').classList.add('cDia','cima2');$('dn').focus({preventScroll:true})};$('lPac').onclick=$('lAbre').onclick=()=>abrir();$('lMis').onclick=()=>{missoes();const d=$('dlg'),f=d.onclose;d.onclose=()=>{f&&f();if($('loja').classList.contains('on'))desenhaLoja()}}}
 $('lojaA').onclick=e=>{const b=e.target.closest('button');if(b){lojaAba=b.dataset.v;desenhaLoja();$('loja').scrollTop=0}};
 /* ---------- abrindo: o pacotinho treme, rasga e as 5 cartas caem viradas ---------- */
 let abre=null;
